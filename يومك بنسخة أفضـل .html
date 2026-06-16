@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>يومك بنسخة أفضل</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family:'Tajawal',sans-serif;
+    background: #fff8f0;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ANIMATED BG BLOBS */
+  body::before {
+    content:'';
+    position:fixed;
+    top:-200px; right:-200px;
+    width:600px; height:600px;
+    border-radius:50%;
+    background: radial-gradient(circle, #ffb3d966 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+    animation: floatA 8s ease-in-out infinite;
+  }
+  body::after {
+    content:'';
+    position:fixed;
+    bottom:-150px; left:-150px;
+    width:500px; height:500px;
+    border-radius:50%;
+    background: radial-gradient(circle, #b3d9ff66 0%, transparent 70%);
+    pointer-events:none;
+    z-index:0;
+    animation: floatB 10s ease-in-out infinite;
+  }
+  @keyframes floatA { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,40px)} }
+  @keyframes floatB { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,-30px)} }
+
+  /* HEADER */
+  .header {
+    text-align:center;
+    padding:60px 20px 40px;
+    position:relative; z-index:1;
+  }
+  .site-title {
+    font-size:clamp(3.5rem,12vw,7rem);
+    font-weight:900;
+    letter-spacing:-2px;
+    background: linear-gradient(135deg, #ff6eb4, #ff9500, #ffdd57, #57e5a0, #57b8ff, #c084fc);
+    background-size: 300% 300%;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    line-height:1;
+    animation: gradShift 5s ease infinite;
+  }
+  @keyframes gradShift {
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  .site-tagline {
+    margin-top:14px;
+    font-size:1rem;
+    font-weight:400;
+    color:#888;
+    letter-spacing:3px;
+  }
+
+  /* GRID */
+  .grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+    padding:20px 24px 70px;
+    max-width:1080px;
+    margin:0 auto;
+    position:relative; z-index:1;
+  }
+
+  /* CARD */
+  .card {
+    background:#fff;
+    border-radius:28px;
+    padding:32px 26px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.06);
+    transition: transform 0.25s, box-shadow 0.25s;
+    position:relative;
+    overflow:hidden;
+  }
+  .card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:5px;
+    background: var(--stripe);
+    border-radius:28px 28px 0 0;
+  }
+  .card:hover { transform:translateY(-5px); box-shadow:0 12px 40px rgba(0,0,0,0.1); }
+
+  .card.activity  { --stripe: linear-gradient(90deg,#ff6eb4,#ff9f6b); --accent:#ff6eb4; --accent2:#ff9f6b; --light:#fff0f7; }
+  .card.challenge { --stripe: linear-gradient(90deg,#ff5e62,#ff9966); --accent:#ff5e62; --accent2:#ff9966; --light:#fff4f0; }
+  .card.podcast   { --stripe: linear-gradient(90deg,#a855f7,#ec4899); --accent:#a855f7; --accent2:#ec4899; --light:#f8f0ff; }
+  .card.movie     { --stripe: linear-gradient(90deg,#10b981,#57e5a0); --accent:#10b981; --accent2:#57e5a0; --light:#f0fff8; }
+  .card.question  { --stripe: linear-gradient(90deg,#f59e0b,#fbbf24); --accent:#f59e0b; --accent2:#fbbf24; --light:#fffcf0; }
+
+  .card-header { display:flex; align-items:center; gap:14px; }
+  .card-icon {
+    width:52px; height:52px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem;
+    background: var(--light);
+    border: 2px solid var(--accent);
+    flex-shrink:0;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  }
+  .card-label {
+    font-size:0.7rem; font-weight:700; letter-spacing:2px;
+    color:var(--accent); text-transform:uppercase; margin-bottom:3px;
+  }
+  .card-title { font-size:1.15rem; font-weight:800; color:#222; }
+
+  /* SLOT WINDOW */
+  .slot-window {
+    background: var(--light);
+    border: 2px solid rgba(100,100,100,0.15);
+    border-radius:18px;
+    min-height:90px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:18px;
+    transition:border-color 0.4s, background 0.4s;
+  }
+  .slot-window.active {
+    border-color: var(--accent);
+    background: var(--light);
+  }
+
+  .slot-placeholder {
+    color:#bbb;
+    font-size:0.9rem;
+    font-weight:400;
+    font-style:italic;
+  }
+
+  .slot-reel {
+    display:none;
+    flex-direction:column;
+    width:100%;
+    position:relative;
+  }
+  .slot-reel.running { display:flex; }
+
+  .slot-item {
+    padding:10px 0;
+    font-size:0.95rem;
+    font-weight:700;
+    color: var(--accent);
+    line-height:1.5;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* RESULT */
+  .result-content { display:none; width:100%; }
+  .result-content.show { display:block; animation:fadeUp 0.4s ease; }
+  .result-main {
+    font-size:1rem; font-weight:700;
+    color:#222; line-height:1.7;
+  }
+  .result-sub {
+    margin-top:6px;
+    font-size:0.82rem; color:#888; font-weight:400;
+  }
+  .result-link {
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:12px;
+    color:#fff;
+    font-size:0.85rem; font-weight:700;
+    text-decoration:none;
+    background: var(--stripe);
+    border-radius:50px;
+    padding:8px 18px;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.15);
+  }
+  .result-link:hover { opacity:0.85; transform:scale(1.02); }
+
+  /* TEXTAREA */
+  .journal-area {
+    display:none;
+    width:100%;
+    background: var(--light);
+    border: 2px solid rgba(150,150,150,0.25);
+    border-radius:14px;
+    padding:14px 16px;
+    color:#333;
+    font-family:'Tajawal',sans-serif;
+    font-size:0.95rem;
+    font-weight:400;
+    line-height:1.8;
+    resize:none;
+    outline:none;
+    min-height:110px;
+    margin-top:4px;
+    transition:border-color 0.3s;
+  }
+  .journal-area::placeholder { color:#ccc; }
+  .journal-area:focus { border-color:var(--accent); }
+  .journal-area.show { display:block; animation:fadeUp 0.4s ease; }
+
+  /* CIRCULAR BUTTON */
+  .spin-btn {
+    align-self: center;
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: none;
+    background: var(--stripe);
+    color: #fff;
+    font-family:'Tajawal',sans-serif;
+    font-size:0.85rem;
+    font-weight:800;
+    cursor:pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.18);
+    text-align:center;
+    line-height:1.3;
+  }
+  .spin-btn .btn-icon { font-size:1.6rem; display:block; }
+  .spin-btn:hover { transform:scale(1.08); box-shadow:0 10px 32px rgba(0,0,0,0.22); }
+  .spin-btn:active { transform:scale(0.95); }
+  .spin-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* FULL WIDTH */
+  .full { grid-column:1/-1; max-width:680px; margin:0 auto; width:100%; }
+
+  /* FOOTER */
+  .footer {
+    text-align:center;
+    padding:30px 20px;
+    color:#bbb;
+    font-size:0.8rem;
+    line-height:2;
+    position:relative; z-index:1;
+  }
+  .footer strong {
+    background: linear-gradient(135deg,#ff6eb4,#a855f7);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    background-clip:text;
+    font-weight:700;
+  }
+
+  @media(max-width:600px){
+    .grid { padding:16px 12px 50px; gap:14px; }
+    .card { padding:24px 18px; }
+    .spin-btn { width:95px; height:95px; font-size:0.78rem; }
+  }
+
+  /* ACTION BUTTONS ROW */
+  .action-row {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .action-row.show { display: flex; animation: fadeUp 0.3s ease; }
+
+  .act-btn {
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .act-btn:hover { transform: scale(1.04); }
+  .act-btn:active { transform: scale(0.97); }
+
+  .btn-fav  { background: #fff0f7; color: #ff6eb4; border: 1.5px solid #ffb3d9; }
+  .btn-done { background: #f0fff8; color: #10b981; border: 1.5px solid #6ee7b7; }
+  .btn-save-q { background: #fffcf0; color: #f59e0b; border: 1.5px solid #fcd34d; }
+  .act-btn.active-fav  { background: #ff6eb4; color: #fff; border-color: #ff6eb4; }
+  .act-btn.active-done { background: #10b981; color: #fff; border-color: #10b981; }
+
+  /* DRAWER PANEL */
+  .drawer-toggle {
+    position: fixed;
+    bottom: 24px; left: 24px;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, #ff6eb4, #a855f7);
+    color: #fff;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(168,85,247,0.4);
+    z-index: 100;
+    transition: transform 0.2s;
+  }
+  .drawer-toggle:hover { transform: scale(1.1); }
+
+  .drawer-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.35);
+    z-index: 200;
+    animation: fadeIn2 0.25s ease;
+  }
+  .drawer-overlay.open { display: block; }
+  @keyframes fadeIn2 { from{opacity:0} to{opacity:1} }
+
+  .drawer {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    z-index: 300;
+    max-height: 80vh;
+    overflow-y: auto;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+  }
+  .drawer.open { transform: translateY(0); }
+
+  .drawer-handle {
+    width: 40px; height: 4px;
+    background: #e5e5e5;
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .drawer-tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .drawer-tab {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    background: #f5f5f5;
+    color: #888;
+    transition: background 0.2s, color 0.2s;
+  }
+  .drawer-tab.active { background: linear-gradient(135deg,#ff6eb4,#a855f7); color: #fff; }
+
+  .drawer-section { display: none; }
+  .drawer-section.active { display: block; }
+
+  .drawer-empty {
+    text-align: center;
+    color: #ccc;
+    font-size: 0.9rem;
+    padding: 40px 20px;
+  }
+
+  /* SAVED ITEM CARD */
+  .saved-item {
+    background: #fafafa;
+    border: 1px solid #f0f0f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .saved-item-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .saved-item-text { font-size: 0.92rem; font-weight: 600; color: #222; line-height: 1.6; }
+  .saved-item-sub  { font-size: 0.78rem; color: #999; margin-top: 4px; }
+  .saved-item-date { font-size: 0.72rem; color: #ccc; margin-top: 6px; }
+  .saved-item-del  {
+    position: absolute; top: 10px; left: 12px;
+    background: none; border: none;
+    color: #ddd; font-size: 1rem; cursor: pointer;
+    transition: color 0.2s;
+  }
+  .saved-item-del:hover { color: #f87171; }
+
+  /* JOURNAL ENTRIES */
+  .journal-entry {
+    background: #fffcf0;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .journal-q { font-size: 0.85rem; font-weight: 700; color: #f59e0b; margin-bottom: 8px; line-height: 1.5; }
+  .journal-a { font-size: 0.9rem; color: #444; line-height: 1.7; white-space: pre-wrap; }
+  .journal-date { font-size: 0.72rem; color: #ccc; margin-top: 6px; }
+  .journal-del {
+    position: absolute; top: 10px; left: 12px;
+    background: none; border: none;
+    color: #ddd; font-size: 1rem; cursor: pointer;
+  }
+  .journal-del:hover { color: #f87171; }
+
+  .clear-all-btn {
+    display: block;
+    margin: 16px auto 0;
+    background: none;
+    border: 1.5px solid #fca5a5;
+    color: #f87171;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .clear-all-btn:hover { background: #fff5f5; }
+
+  .drawer-count {
+    display: inline-block;
+    background: #ff6eb4;
+    color: #fff;
+    border-radius: 50px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1 class="site-title">يومك بنسخة أفضل</h1>
+  <p class="site-tagline">لا تضيع يومك</p>
+</header>
+
+<main class="grid">
+
+  <!-- ACTIVITY -->
+  <div class="card activity">
+    <div class="card-header">
+      <div class="card-icon">🎨</div>
+      <div>
+        <div class="card-label">نشاط اليوم</div>
+        <div class="card-title">شيء تفعله الآن</div>
+      </div>
+    </div>
+    <div class="slot-window" id="activityWindow">
+      <p class="slot-placeholder">اضغط لتكتشف نشاطك</p>
+      <div class="slot-reel" id="activityReel"><div class="slot-item" id="activityTick"></div></div>
+      <div class="result-content" id="activityResult">
+        <div class="result-main" id="activityMain"></div>
+        <div class="result-sub" id="activitySub"></div>
+      </div>
+    </div>
+    <div class="action-row" id="activityActions">
+      <button class="act-btn btn-fav" onclick="toggleFav('activity')" id="activityFavBtn">⭐ حفظ</button>
+      <button class="act-btn btn-done" onclick="markDone('activity')" id="activityDoneBtn">✅ أنجزته</button>
+    </div>
+    <button class="spin-btn" id="activityBtn" onclick="spinSlot('activity')">
+      <span class="btn-icon">🎲</span>اكتشف
+    </button>
+  </div>
+
+  <!-- CHALLENGE -->
+  <div class="card challenge">
+    <div class="card-header">
+      <div class="card-icon">🏆</div>
+      <div>
+        <div class="card-label">تحدي</div>
+        <div class="card-title">تحدِّ نفسك</div>
+      </div>
+    </div>
+    <div class="slot-window" id="challengeWindow">
+      <p class="slot-placeholder">اضغط لتختار تحديك</p>
+      <div class="slot-reel" id="challengeReel"><div class="slot-item" id="challengeTick"></div></div>
+      <div class="result-content" id="challengeResult">
+        <div class="result-main" id="challengeMain"></div>
+        <div class="result-sub" id="challengeSub"></div>
+      </div>
+    </div>
+    <div class="action-row" id="challengeActions">
+      <button class="act-btn btn-fav" onclick="toggleFav('challenge')" id="challengeFavBtn">⭐ حفظ</button>
+      <button class="act-btn btn-done" onclick="markDone('challenge')" id="challengeDoneBtn">✅ أنجزته</button>
+    </div>
+    <button class="spin-btn" id="challengeBtn" onclick="spinSlot('challenge')">
+      <span class="btn-icon">⚡</span>تحدّ
+    </button>
+  </div>
+
+  <!-- PODCAST -->
+  <div class="card podcast">
+    <div class="card-header">
+      <div class="card-icon">🎙️</div>
+      <div>
+        <div class="card-label">بودكاست اليوم</div>
+        <div class="card-title">استمع وأنت تتنقل</div>
+      </div>
+    </div>
+    <div class="slot-window" id="podcastWindow">
+      <p class="slot-placeholder">اضغط لتختار بودكاستك</p>
+      <div class="slot-reel" id="podcastReel"><div class="slot-item" id="podcastTick"></div></div>
+      <div class="result-content" id="podcastResult">
+        <div class="result-main" id="podcastMain"></div>
+        <div class="result-sub" id="podcastSub"></div>
+        <div id="podcastMotiv" style="font-size:0.78rem;color:#a855f7;font-weight:700;margin-top:8px;font-style:italic;"></div>
+        <a class="result-link" id="podcastLink" href="#" target="_blank">▶ افتح على يوتيوب</a>
+      </div>
+    </div>
+    <button class="spin-btn" id="podcastBtn" onclick="spinSlot('podcast')">
+      <span class="btn-icon">🎙️</span>استمع
+    </button>
+  </div>
+
+  <!-- MOVIE -->
+  <div class="card movie">
+    <div class="card-header">
+      <div class="card-icon">🎬</div>
+      <div>
+        <div class="card-label">فيلم اليوم</div>
+        <div class="card-title">فيلم اليوم</div>
+      </div>
+    </div>
+    <div class="slot-window" id="movieWindow">
+      <p class="slot-placeholder">اضغط لتختار فيلمك</p>
+      <div class="slot-reel" id="movieReel"><div class="slot-item" id="movieTick"></div></div>
+      <div class="result-content" id="movieResult">
+        <div class="result-main" id="movieMain"></div>
+        <div class="result-sub" id="movieSub"></div>
+      </div>
+    </div>
+    <button class="spin-btn" id="movieBtn" onclick="spinSlot('movie')">
+      <span class="btn-icon">🎬</span>شاهد
+    </button>
+  </div>
+
+  <!-- QUESTION -->
+  <div class="card question full">
+    <div class="card-header">
+      <div class="card-icon">💭</div>
+      <div>
+        <div class="card-label">سؤال اليوم</div>
+        <div class="card-title">اكتشف نفسك</div>
+      </div>
+    </div>
+    <div class="slot-window" id="questionWindow">
+      <p class="slot-placeholder">اضغط لسؤال يفتح أفقك</p>
+      <div class="slot-reel" id="questionReel"><div class="slot-item" id="questionTick"></div></div>
+      <div class="result-content" id="questionResult">
+        <div class="result-main" id="questionMain"></div>
+      </div>
+    </div>
+    <p id="journalHint" style="display:none; font-size:0.78rem; color:#f59e0b; font-weight:600; text-align:center; margin-top:-8px;">تذكر أنه لا توجد إجابة خاطئة — المجال مفتوح لأي إجابة ✨</p>
+    <textarea class="journal-area" id="journalArea" placeholder="اكتب هنا أفكارك بحرية..."></textarea>
+    <div class="action-row" id="questionActions">
+      <button class="act-btn btn-save-q" onclick="saveJournal()">💾 حفظ الإجابة</button>
+    </div>
+    <button class="spin-btn" id="questionBtn" onclick="spinSlot('question')">
+      <span class="btn-icon">✨</span>اكتشف
+    </button>
+  </div>
+
+</main>
+
+<!-- DRAWER TOGGLE -->
+<button class="drawer-toggle" onclick="openDrawer()" title="مفضلاتي وسجلاتي">📚</button>
+
+<!-- DRAWER -->
+<div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-tabs">
+    <button class="drawer-tab active" onclick="switchTab('favs')">⭐ المحفوظة <span class="drawer-count" id="favCount">0</span></button>
+    <button class="drawer-tab" onclick="switchTab('done')">✅ المنجزة <span class="drawer-count" id="doneCount">0</span></button>
+    <button class="drawer-tab" onclick="switchTab('journal')">💭 يومياتي <span class="drawer-count" id="journalCount">0</span></button>
+  </div>
+
+  <!-- FAVS -->
+  <div class="drawer-section active" id="tab-favs">
+    <div id="favsList"><div class="drawer-empty">لا يوجد محفوظات بعد<br>اضغط ⭐ على أي نشاط أو تحدي</div></div>
+    <button class="clear-all-btn" onclick="clearAll('favs')">حذف الكل</button>
+  </div>
+
+  <!-- DONE -->
+  <div class="drawer-section" id="tab-done">
+    <div id="doneList"><div class="drawer-empty">لا يوجد أنشطة منجزة بعد<br>اضغط ✅ بعد إكمال أي نشاط</div></div>
+    <button class="clear-all-btn" onclick="clearAll('done')">حذف الكل</button>
+  </div>
+
+  <!-- JOURNAL -->
+  <div class="drawer-section" id="tab-journal">
+    <div id="journalList"><div class="drawer-empty">لا يوجد إجابات محفوظة بعد<br>اكتب إجابتك واضغط 💾 حفظ</div></div>
+    <button class="clear-all-btn" onclick="clearAll('journal')">حذف الكل</button>
+  </div>
+</div>
+
+<footer class="footer">
+  <div>كل يوم فرصة جديدة ✦</div>
+  <div style="margin-top:8px;">
+    <strong>استوديو لؤلؤة</strong>
+  </div>
+  <div style="margin-top:6px; font-size:0.75rem;">
+    TikTok — <a href="https://www.tiktok.com/@1pearlstudio_?_r=1&_t=ZS-97ErDSF3ZUi" target="_blank" style="color:#f59e0b; font-weight:700; text-decoration:none;">اضغط هنا</a>
+  </div>
+</footer>
+
+<script>
+// Data initialized
+
+// =================== DATA ===================
+
+const activities = [
+  { main:"صمم لوقو لأي محل تخيله على كانفا", sub:"افتح Canva ← Logo ← ابدأ من قالب فارغ" },
+  { main:"صمم منشور إنستغرام لشيء تحبه", sub:"كانفا — ١٠٨٠×١٠٨٠ — اجعله بسيطاً وجذاباً" },
+  { main:"صمم غلاف كتاب خيالي من اختيارك", sub:"كانفا — A5 — اختر عنواناً يثير فضولك" },
+  { main:"صمم هوية بصرية لمتجر — لوقو + لونين فقط", sub:"كانفا — ابدأ باللوقو ثم اختر لونين متناسقين" },
+  { main:"صمم غلاف بلاي ليست لأغانيك المفضلة", sub:"كانفا — مربع ٣٠٠٠×٣٠٠٠ — اجعله يعبر عن مزاجك" },
+  { main:"صمم جدول أسبوعي جميل لروتينك", sub:"كانفا — A4 — ضع فيه أهدافك ومواعيدك" },
+  { main:"صمم بطاقة تهنئة لشخص تحبه", sub:"كانفا — A5 أفقي — اكتب فيها جملة من قلبك" },
+  { main:"صمم كفر جوال يعكس شخصيتك", sub:"كانفا — ابحث عن مقاسات جوالك" },
+  { main:"صمم ٣ ستيكرات بنفس الأسلوب", sub:"كانفا — مربع صغير — اجعلها تعبر عن شيء تحبه" },
+  { main:"صمم إعلان بسيط لشيء تحبه", sub:"كانفا — Story قياس — كأنك ستنشره اليوم" },
+  { main:"ارسم غابة بالألوان اللي تحبها", sub:"ورقة وأقلام تلوين — لا قواعد — فقط اشعر وارسم" },
+  { main:"ارسم حيواناً تحبه بأي قلم عندك", sub:"ابدأ بأشكال بسيطة — دوائر ومثلثات — ثم أضف التفاصيل" },
+  { main:"ارسم دوائر متداخلة ولوّنها بألوان متدرجة", sub:"ابدأ من المنتصف ← دوائر كبيرة للخارج ← لوّن كل طبقة" },
+  { main:"ارسم ١٠ أشكال كل شكل يعبر عن شعور مختلف", sub:"ورقة واحدة — قسّمها ← سعادة، حزن، قلق، هدوء..." },
+  { main:"ارسم مدينة خيالية من تخيّلك وسمّها", sub:"ورقة A4 — ارسم المباني والشوارع والأماكن المميزة" },
+  { main:"ارسم تطبيق جوال من تخيلك — ارسم الشاشة الرئيسية فقط كمربعات وأيقونات", sub:"ورقة — ارسم مستطيل كشكل الجوال ثم ضع فيه الأيقونات" },
+  { main:"ارسم بيتك من الخارج كما تتخيله", sub:"قلم رصاص — ابدأ بمربع كبير ثم أضف الباب والنوافذ" },
+  { main:"ارسم السماء أربع مرات — فجر، ظهر، غروب، ليل", sub:"قسّم الورقة لأربعة أجزاء — لكل وقت ألوان مختلفة" },
+  { main:"ارسم ما تراه من نافذتك الآن", sub:"انظر للخارج ٣٠ ثانية ثم ارسم ما رأيته" },
+  { main:"ارسم طيراً من خيالك واخترع له اسماً", sub:"اجمع بين حيوانين مختلفين — اخترع شكلاً لم يره أحد" },
+  { main:"ارسم أثاث غرفة أحلامك", sub:"ورقة A4 — ارسمها من الأعلى كخريطة" },
+  { main:"ارسم مشهداً من قصة تحب أن تكتبها يوماً", sub:"مشهد واحد فقط — لا تفكر كثيراً — ارسم ما يتبادر لذهنك" },
+  { main:"اكتب قصة قصيرة عن معنى اسمك", sub:"ابحث أولاً عن معنى اسمك ← ثم اكتب قصة تجسده" },
+  { main:"اكتب ١٢ سطر عن البحر وقت الغروب", sub:"أغمض عينيك وتخيل المشهد ← ثم اكتب ما تشعر به" },
+  { main:"اكتب رسالة لنفسك تفتحها بعد سنة", sub:"اكتب عن أحلامك ومخاوفك ووضعك الآن — ضعها في مكان آمن" },
+  { main:"اكتب حواراً بين شخصين من عالمين مختلفين", sub:"مثلاً: طفل وعجوز — حاضر ومستقبل — إنسان وحيوان" },
+  { main:"اكتب قصة من ٢٠٠ كلمة بالضبط — لا تزيد ولا تنقص", sub:"اكتب أولاً بحرية ← ثم احسب الكلمات وعدّل" },
+  { main:"اكتب رسالة لطفلك في الداخل", sub:"تخيل نفسك طفلاً صغيراً ← ماذا تقول له الآن؟" },
+  { main:"اكتب عن شيء تعلمته مؤخراً وغيّر طريقة تفكيرك", sub:"درس، موقف، كتاب، أو حتى مقطع رأيته" },
+  { main:"اكتب عن موضوع يزعجك — بصدق وبدون خوف", sub:"لا أحد سيقرأه — اكتب بحرية تامة" },
+  { main:"اكتب أخبار صباحية خيالية لمدينتك", sub:"اكتبها كمذيع — عناوين + تفاصيل + طقس اليوم" },
+  { main:"اكتب ٥ نهايات مختلفة لجملة «وفجأة..»", sub:"كل نهاية بأسلوب مختلف — مضحك، حزين، مفاجئ، رومانسي، مرعب" },
+  { main:"اكتب وصف مكان خيالي كأنك تراه أمامك", sub:"استخدم الحواس الخمس — ما تراه، تسمعه، تشمه، تلمسه" },
+  { main:"اكتب ٣ أشياء جميلة حدثت لك هذا الأسبوع", sub:"مهما كانت صغيرة — فنجان قهوة، ابتسامة، لحظة هادئة" },
+  { main:"اكتب وصفاً لمكان تحب أن تزوره", sub:"اكتب عنه كأنك هناك الآن — بالتفاصيل الصغيرة" },
+  { main:"اكتب قائمة بـ١٠ أشياء تجعلك سعيداً", sub:"لا تفكر كثيراً — اكتب أول ١٠ أشياء تخطر على بالك" },
+  { main:"اكتب قصة قصيرة عن شخص يكتشف موهبة مخفية", sub:"من هو هذا الشخص؟ ما الموهبة؟ كيف اكتشفها؟" },
+  { main:"اكتب ٥ أشياء تريد تحقيقها هذا الشهر", sub:"كن واقعياً — أشياء ممكنة وقابلة للقياس" },
+  { main:"اطبخ أي وجبة بمكونات موجودة في بيتك الآن", sub:"افتح الثلاجة ← انظر ما فيها ← ابتكر وجبة" },
+  { main:"اصنع حلوى بسيطة من المطبخ — أي حلوى تعرفها", sub:"لا تحتاج وصفة معقدة — كيكة بسيطة أو بسكويت يكفي" },
+  { main:"اصنع مشروباً دافئاً جديداً لم تجربه قبل", sub:"امزج بين شاي + بهارات + عسل — جرب تركيبة مختلفة" },
+  { main:"اطبخ وجبة بدون وصفة — فقط من إبداعك", sub:"ثق بحدسك — المطبخ مكان تجريب" },
+  { main:"اصنع عجينة وشكّلها كما تحب", sub:"دقيق + ماء + زيت + ملح — اعجنها وشكّلها براحتك" },
+  { main:"جرب طبخة من بلد ثاني تختارها أنت", sub:"ابحث عن أشهر أكلة في أي دولة تحبها ← اطبخها" },
+  { main:"اصنع سلطة من كل ما في الثلاجة", sub:"أي خضار + صلصة بسيطة — ابتكر مزيجاً جديداً" },
+  { main:"اطبخ وجبة صحية وصوّرها كأنها من مطعم", sub:"الصورة مهمة — رتّب الطبق جميلاً قبل التصوير" },
+  { main:"اصنع مشروباً بارداً بالفاكهة الموجودة عندك", sub:"عصير طازج أو smoothie — أي فاكهة + ثلج" },
+  { main:"اطبخ وجبة إفطار مختلفة عن عادتك اليومية", sub:"إذا كنت تأكل بيض — جرب شوفان. إذا شوفان — جرب فطائر" },
+  { main:"اطبخ وجبة العشاء كاملة وقدّمها بشكل أنيق", sub:"رتّب الطبق ← أضف زينة بسيطة ← صوّر قبل الأكل" },
+  { main:"اصنع شمعة في البيت", sub:"شمع + عطر + كوب زجاجي — ذوّب الشمع وأضف العطر" },
+  { main:"اصنع بطاقة شكر يدوية لشخص تحبه", sub:"ورق مقوى + أقلام ملونة — اكتب جملة من قلبك" },
+  { main:"اصنع إطار صور من كرتون وزينة عندك", sub:"كرتون + غراء + أي زينة في البيت — شكّله كما تحب" },
+  { main:"اصنع علامة كتاب مزيّنة بقلم وكرتون مقطوع", sub:"قطّع كرتوناً بمقاس ٥×١٥ سم ← زيّنه بالألوان" },
+  { main:"رتّب طاولتك وزيّنها بأشياء من البيت", sub:"أفرغها أولاً ← نظّفها ← رتّب ما تحتاجه فقط" },
+  { main:"اصنع دفتر صغير تكتب فيه لحظة جميلة كل يوم", sub:"ورق + خيط ← اجمعهما بدرزة بسيطة ← ابدأ اليوم" },
+  { main:"اصنع طائرة ورقية وجرب ٣ طرق تطيير مختلفة", sub:"ابحث عن طي طائرة ورقية في يوتيوب ← جرب ٣ أشكال مختلفة" },
+  { main:"اصنع مرطب شفاه بزبدة شيا وعسل", sub:"زبدة شيا + عسل + زيت جوز الهند ← امزجهم وضعهم في علبة صغيرة" },
+  { main:"اصنع حامل جوال من الكرتون", sub:"كرتون علبة — اقطعه وشكّله بزاوية مناسبة لجوالك" },
+  { main:"اصنع ورقة تسألها لنفسك كل مساء واطبعها", sub:"٥ أسئلة — أفضل لحظة، أصعب لحظة، ما تعلمته، ما تشكر عليه" },
+  { main:"اصنع تقويم شهري يدوي على ورقة كبيرة", sub:"ورقة A3 ← ارسم مربعات الأيام ← زيّنها بأسلوبك" },
+  { main:"اصنع ألبوم صور لأجمل ذكريات الشهر الماضي", sub:"اطبع الصور أو رتّبها في تطبيق ← أضف تعليقاً لكل صورة" },
+  { main:"حل سودوكو سهل من جوالك", sub:"افتح أي تطبيق سودوكو ← اختر المستوى Easy ← خصص ١٥ دقيقة" },
+  { main:"العب كلمات متقاطعة عربية ٢٠ دقيقة", sub:"ابحث عن كلمات متقاطعة عربية في متجر التطبيقات" },
+  { main:"حل ١٠ أسئلة ثقافية عامة من جوالك", sub:"ابحث عن تطبيق معلومات عامة أو تريفيا عربي" },
+  { main:"العب Wordle أو أي لعبة كلمات باللغة العربية", sub:"ابحث عن حرفل أو أي لعبة كلمات عربية في المتصفح" },
+  { main:"حل لعبة إيجاد الاختلافات — صورتان وابحث عن ١٠ فروق", sub:"ابحث في يوتيوب أو جوجل عن spot the difference عربي" },
+  { main:"العب لعبة الذاكرة — بطاقات تقلبها وتطابقها", sub:"ابحث عن Memory Game في المتصفح ← المستوى الأول" },
+  { main:"حل لغز صور Jigsaw أونلاين — مستوى سهل ٢٤ قطعة", sub:"ابحث عن jigsaw planet في المتصفح ← اختر صورة تحبها" },
+  { main:"العب لعبة ٢٠٤٨ وحاول توصل لرقم ٢٥٦ أولاً", sub:"ابحث عن 2048 في المتصفح ← ادمج الأرقام المتشابهة" },
+  { main:"حل ٥ ألغاز منطقية بسيطة من جوالك", sub:"ابحث عن ألغاز منطقية عربية في يوتيوب أو جوجل" },
+  { main:"العب لعبة تخمين الكلمة مع شخص في البيت", sub:"شخص يفكر بكلمة ← الثاني يخمن بأسئلة نعم أو لا" },
+  { main:"العب Nonogram سهل — مربعات تلوّنها حسب الأرقام", sub:"ابحث عن nonogram online في المتصفح ← اختر المبتدئين" },
+  { main:"حل متاهة Maze أونلاين في أقل وقت ممكن", sub:"ابحث عن maze online في المتصفح ← حاول تكسر وقتك" },
+  { main:"العب لعبة تركيب كلمات من حروف مبعثرة", sub:"ابحث عن word scramble arabic أو استخدم أي تطبيق" },
+  { main:"العب لعبة تخمين الرسمة Pictionary مع العائلة", sub:"ورق وقلم — شخص يرسم والآخرون يخمنون — دقيقتان للرسم" },
+  { main:"مارس تمرين خفيف ٢٠ دقيقة من يوتيوب", sub:"ابحث عن تمارين للمبتدئين في المنزل ← اختر فيديو ٢٠ دقيقة" },
+  { main:"جرب ٣٠ دقيقة يوغا للمبتدئين من يوتيوب", sub:"ابحث عن يوغا للمبتدئين بالعربي ← لا تحتاج أي معدات" },
+  { main:"امش ٣٠ دقيقة بدون جوال وتأمل حولك", sub:"اترك الجوال في البيت — فقط أنت والطبيعة" },
+  { main:"جرب تنفس بطيء — شهيق ٤ ثوانٍ، زفير ٦ ثوانٍ، ١٠ دقائق", sub:"اجلس بهدوء ← شهيق ٤ ← زفير ٦ ← كرر ١٠ دقائق" },
+  { main:"جرب تمارين إطالة بسيطة للظهر ١٥ دقيقة", sub:"ابحث عن تمارين إطالة الظهر في يوتيوب ← مناسبة لمن يجلس كثيراً" },
+  { main:"اجلس في الشمس ٢٠ دقيقة بهدوء", sub:"بدون جوال — فقط الشمس وأفكارك" },
+  { main:"مارس ١٠٠ قفزة + ٢٠ جلسة قرفصاء", sub:"١٠٠ قفزة خفيفة ← استراحة دقيقة ← ٢٠ قرفصاء" },
+  { main:"جرب تأمل موجّه ١٥ دقيقة من يوتيوب", sub:"ابحث عن تأمل موجه عربي ← أغمض عينيك واستمع" },
+  { main:"ارقص في غرفتك على أغنيتين كاملتين", sub:"أغنيتان تحبهما ← ارقص بحرية دون تفكير" },
+  { main:"تعلم ٥ كلمات جديدة بأي لغة تحبها", sub:"اختر لغة ← ابحث عن ٥ كلمات شائعة ← استخدمها في جمل" },
+  { main:"احفظ سورة قصيرة جديدة مع فهم معناها", sub:"اختر سورة لم تحفظها ← افهم معناها أولاً ← ثم احفظها" },
+  { main:"اقرأ ٢٠ صفحة من كتاب عندك", sub:"أي كتاب — ٢٠ صفحة فقط — ركّز وابتعد عن الجوال" },
+  { main:"شاهد درس في أي موضوع يثير فضولك", sub:"يوتيوب أو Skillshare ← موضوع لم تتعلمه من قبل" },
+  { main:"تعلم شيئاً جديداً في كانفا لم تجربه", sub:"ابحث عن كانفا tutorial ← جرب ميزة لم تستخدمها" },
+  { main:"اقرأ سورة الكهف واعرف قصصها الأربع", sub:"اقرأها ببطء ← ابحث عن كل قصة ← اكتب ما تعلمته" },
+  { main:"تعلم كيف تصوّر بجوالك بشكل أجمل", sub:"ابحث عن نصائح تصوير بالجوال ← طبّق نصيحة واحدة الآن" },
+  { main:"اقرأ مقالة في موضوع لا تعرف عنه شيئاً", sub:"اختر موضوعاً عشوائياً ← ابحث عنه ← اقرأ مقالة كاملة" },
+  { main:"تعلم طريقة تحضير قهوة جديدة لم تجربها", sub:"Pour over أو AeroPress أو Cold Brew ← شاهد فيديو ← جرب" },
+  { main:"رتّب خزانتك وتبرع بما لا تلبسه", sub:"أخرج كل شيء ← صنّف ← ضع في كيس ما لم تلبسه ٦ أشهر" },
+  { main:"اصنع ماسك وجه من مطبخك", sub:"عسل + زبادي ← ضعه ١٥ دقيقة ← اشطفه بماء دافئ" },
+  { main:"نظّف مكان في البيت كنت تتجنبه", sub:"ذلك الدرج أو الزاوية أو الخزانة التي تغمض عينيك عنها" },
+  { main:"اصنع مجلة مزاج لشهر قادم بصور وألوان", sub:"ورق كبير ← اقطع صوراً من مجلات أو اطبعها ← رتّبها" },
+  { main:"اسقِ نباتات المنزل أو نباتات الشارع القريب", sub:"تفقّد كل نبتة ← اسقِ المحتاجة ← نظّف أوراقها" }
+];
+
+
+
+const challenges = [
+  { main:"تحدي ٧ أيام — قراءة سورة البقرة", sub:"اقرأ جزءاً منها كل يوم حتى تختمها، دوّن آية أثّرت فيك يومياً" },
+  { main:"تحدي ٥ أيام — رسم يومي", sub:"يوم ١ طبيعة، يوم ٢ حيوانات، يوم ٣ أشياء حولك، يوم ٤ مكان، يوم ٥ خيال" },
+  { main:"تحدي ١٤ يوماً — أكل صحي منظّم", sub:"فطور: شوفان أو بيض. غداء: بروتين + خضار. عشاء: خفيف. بدون وجبات سريعة" },
+  { main:"تحدي ٧ أيام — تمارين بيلاتيس صباحية", sub:"٢٠ دقيقة كل صباح قبل الفطور — ابحث عن فيديو للمبتدئين في يوتيوب" },
+  { main:"تحدي ٣ أيام — تنظيف عميق", sub:"يوم ١: المطبخ والحمامات. يوم ٢: غرف النوم والخزائن. يوم ٣: المجلس والمداخل" },
+  { main:"تحدي ١٠ أيام — شرب ٨ أكواب ماء يومياً", sub:"ضع كوباً بجانبك دائماً. اشرب كوباً فور الاستيقاظ وكوباً قبل كل وجبة" },
+  { main:"تحدي ٧ أيام — صلاة الفجر في وقتها", sub:"ضع منبهاً قبل الأذان بـ١٠ دقائق. نم مبكراً. لا تؤجل" },
+  { main:"تحدي ٢١ يوماً — ترتيب السرير فور الاستيقاظ", sub:"أول شيء كل صباح قبل الجوال. ٢١ يوماً تبني عادة النظام" },
+  { main:"تحدي يومين — بدون سوشيال ميديا", sub:"احذف التطبيقات مؤقتاً. استبدل الوقت بكتاب أو نشاط إبداعي" },
+  { main:"تحدي ٧ أيام — كتابة مذكرة يومية", sub:"في نهاية كل يوم: أفضل لحظة، أصعب لحظة، شيء تعلمته، خطة الغد" },
+  { main:"تحدي ١٤ يوماً — قراءة ١٠ صفحات يومياً", sub:"اختر كتاباً وابدأ. ١٠ صفحات يومياً = كتاب كل شهر" },
+  { main:"تحدي ٥ أيام — تمارين squat وplank", sub:"يومياً: ٣٠ squat + ٣٠ ثانية plank. زد ١٠ و١٠ ثوانٍ كل يوم" },
+  { main:"تحدي ٧ أيام — الاستيقاظ الساعة ٦ صباحاً", sub:"نم الساعة ١٠:٣٠. منبه واحد فقط. أول ٣ أيام صعبة ثم يصبح تلقائياً" },
+  { main:"تحدي ١٤ يوماً — حفظ صفحة قرآن يومياً", sub:"ابدأ بجزء عمّ. راجع الصفحة السابقة قبل حفظ الجديدة" },
+  { main:"تحدي ٧ أيام — تقفيل ١٠٠٠٠ خطوة يومياً", sub:"فعّل عداد الخطوات في جوالك. المشي بعد كل وجبة يساعدك كثيراً" },
+  { main:"تحدي ٥ أيام — تعلم مهارة كانفا جديدة", sub:"يوم ١: animations. يوم ٢: brand kit. يوم ٣: video. يوم ٤: تعديل template. يوم ٥: مشروع كامل" },
+  { main:"تحدي ٣٠ يوماً — الامتنان اليومي", sub:"اكتب ٣ أشياء تشكر عليها كل يوم. لا تكرر نفس الشيء مرتين" },
+  { main:"تحدي ٧ أيام — تنظيم الهاتف والملفات", sub:"يومياً ١٥ دقيقة: احذف صوراً مكررة، تطبيقات غير مستخدمة، محادثات قديمة" },
+  { main:"تحدي ١٤ يوماً — الابتعاد عن السكر المضاف", sub:"لا حلويات، لا عصائر صناعية، لا مشروبات غازية. استبدلها بالفاكهة والتمر" },
+  { main:"تحدي ٧ أيام — المشي ٣٠ دقيقة يومياً", sub:"بعد العصر أو بعد العشاء. الهدف ٧٠٠٠ خطوة على الأقل" },
+  { main:"تحدي ٥ أيام — تعلم وصفة صحية جديدة يومياً", sub:"يوم ١: energy balls. يوم ٢: سلطة جديدة. يوم ٣: smoothie. يوم ٤: سناك. يوم ٥: وجبة كاملة" },
+  { main:"تحدي ٧ أيام — النوم قبل الساعة ١١ مساءً", sub:"أغلق الجوال الساعة ١٠:٣٠. خفّف الإضاءة قبل النوم. لا شاشات في السرير" },
+  { main:"تحدي ١٤ يوماً — روتين عناية بشرة ثابت", sub:"صباحاً: تنظيف + مرطب + واقي شمس. مساءً: تنظيف + سيروم + مرطب ليلي" },
+  { main:"تحدي ٧ أيام — صلاة الوتر كل ليلة", sub:"قبل النوم مباشرة. ركعة واحدة تكفي للبداية. المهم الانتظام" },
+  { main:"تحدي ٥ أيام — التصوير الإبداعي", sub:"يوم ١: ضوء. يوم ٢: ظلال. يوم ٣: تفاصيل صغيرة. يوم ٤: ألوان. يوم ٥: ناس أو حركة" },
+  { main:"تحدي ٣ أيام — بدون تيك توك", sub:"احذف التطبيق مؤقتاً. لاحظ كيف يتغير تركيزك وإنتاجيتك" },
+  { main:"تحدي ١٠ أيام — إتقان ذكر الصباح والمساء", sub:"كل صباح ومساء بانتظام. ابدأ بالتسبيح والحمد والاستغفار" },
+  { main:"تحدي ٧ أيام — تعلم خط عربي يومياً", sub:"قلم calligraphy أو حتى قلم عادي. تدرب على كلمة واحدة يومياً" },
+  { main:"تحدي ٥ أيام — تمارين الظهر والعمود الفقري", sub:"يومياً ١٥ دقيقة: Cat-Cow + Child Pose + Superman. رائعة لمن يجلس كثيراً" },
+  { main:"تحدي ٢١ يوماً — وضعية الجلوس الصحيحة", sub:"ضع تذكيراً كل ساعة لتصحيح وضعيتك. الظهر مستقيم، الشاشة على مستوى العين" },
+  { main:"تحدي ٧ أيام — إرسال رسالة شكر يومياً", sub:"لشخص مختلف كل يوم. رسالة حقيقية مكتوبة لا مجرد ستيكر" },
+  { main:"تحدي ١٤ يوماً — تعلم إنجليزي بـ١٠ دقائق يومياً", sub:"Duolingo أو BBC English. ٥ كلمات + جملتان يومياً" },
+  { main:"تحدي ٣ أيام — تنظيم خزانة الملابس", sub:"يوم ١: أخرج كل شيء وصنّف. يوم ٢: تبرع بما لا تحتاجه. يوم ٣: رتّب بنظام" },
+  { main:"تحدي ٧ أيام — الإفطار بدون جوال ويوتيوب", sub:"ضع الجوال في غرفة أخرى. استمتع بالأكل والهدوء أو الحديث مع العائلة" },
+  { main:"تحدي ٧ أيام — تقفيل ٨٠٠٠ خطوة يومياً", sub:"فعّل عداد الخطوات. المشي ٣٠ دقيقة يساعدك على الوصول" },
+  { main:"تحدي ٧ أيام — ساعة إبداع يومية بلا هاتف", sub:"ساعة لأي نشاط إبداعي: رسم، كتابة، تصميم. الهاتف في مكان آخر" },
+  { main:"تحدي ١٤ يوماً — طبخ وجبة منزلية يومياً", sub:"لا وجبات جاهزة أو طلب من الخارج. جرب وصفة جديدة كل يومين" },
+  { main:"تحدي ٣ أيام — نزهة في الطبيعة", sub:"ساعة في الهواء الطلق بدون هاتف. لاحظ الأشجار والسماء والأصوات" },
+  { main:"تحدي ٧ أيام — تعلم مهارة يدوية جديدة", sub:"ماكرامي، خياطة، تطريز، صنع شموع. ٣٠ دقيقة يومياً" },
+  { main:"تحدي ٥ أيام — مراجعة مالية يومية", sub:"كل يوم: سجّل ما صرفت، صنّفه، وحدد ما كان ضرورياً وما لم يكن" },
+  { main:"تحدي ١٤ يوماً — النوم ٨ ساعات", sub:"احسب موعد نومك من موعد استيقاظك. سيتغير مزاجك وتركيزك" },
+  { main:"تحدي ٧ أيام — الامتناع عن التشكي", sub:"كل مرة تريد الشكوى، استبدلها بجملة إيجابية أو حل ممكن" },
+  { main:"تحدي ٥ أيام — ١٥ دقيقة تأمل صباحي", sub:"فور الاستيقاظ: أغمض عينيك، تنفس ببطء، فكر في شيء تشكر عليه" },
+  { main:"تحدي ٧ أيام — قراءة جزء من القرآن بعد الفجر كل يوم", sub:"ولو صفحتين فقط. بعد الفجر مباشرة قبل أي شيء آخر" },
+  { main:"تحدي ٧ أيام — تعلم طبق من مطبخ جديد كل يوم", sub:"يوم ١ تركي، يوم ٢ مغربي، يوم ٣ هندي، يوم ٤ إيطالي، يوم ٥ ياباني" },
+  { main:"تحدي ٥ أيام — كتابة إبداعية يومية", sub:"كل يوم موضوع مختلف: قصة، وصف مكان، حوار، رسالة. ١٥ دقيقة بدون توقف" },
+  { main:"تحدي ٢١ يوماً — مكافأة نفسك بلا طعام", sub:"استبدل مكافأة الحلوى بـ: استحمام مريح، فيلم، كتاب، نزهة" },
+  { main:"تحدي ٧ أيام — صلاة الضحى يومياً", sub:"ركعتان بعد شروق الشمس بـ١٥ دقيقة. وقتها حتى قبيل الظهر" },
+  { main:"تحدي ١٠ أيام — التواصل مع الأهل يومياً", sub:"اتصال أو زيارة لأحد أقاربك كل يوم. ليس رسالة فقط — تواصل حقيقي" },
+  { main:"تحدي ٥ أيام — تعلم حركات رقص جديدة", sub:"اختر أغنية تحبها. تعلم كوريوغرافيا من يوتيوب. يومياً: ٤ حركات جديدة" },
+  { main:"تحدي ١٤ يوماً — قراءة سيرة شخصية ملهمة", sub:"١٥ صفحة يومياً مع تدوين أهم ما تعلمته" },
+  { main:"تحدي ٧ أيام — تمرين التنفس العميق مرتين يومياً", sub:"تقنية ٤-٧-٨: شهيق ٤ ثوانٍ، حبس ٧، زفير ٨. صباحاً ومساءً" },
+  { main:"تحدي ٧ أيام — السنن الرواتب كاملة بعد كل صلاة", sub:"ركعتان قبل الفجر، ٤ قبل الظهر و٢ بعده، ٢ بعد المغرب، ٢ بعد العشاء" },
+  { main:"تحدي ٧ أيام — مشاهدة شروق أو غروب الشمس يومياً", sub:"ابكر للشروق أو اجلس عند الغروب ٣٠ دقيقة بلا هاتف" },
+  { main:"تحدي ٥ أيام — تنظيف عميق للمطبخ", sub:"يوم ١: الثلاجة. يوم ٢: خزائن الأطباق. يوم ٣: الأدراج. يوم ٤: الفرن. يوم ٥: البلاط" },
+  { main:"تحدي ٩ أيام — حفظ أسماء الله الحسنى الـ٩٩", sub:"كل يوم ١١ اسم مع معناه. اقرأ المعنى، تأمله، ابحث عن أثره في حياتك" },
+  { main:"تحدي ٧ أيام — نشاط عائلي يومي", sub:"لعبة، نزهة، فيلم معاً، طبخ مشترك، قصة قبل النوم — كل يوم نشاط مختلف" },
+  { main:"تحدي ٢١ يوماً — وضع هدف كل صباح وتقييمه مساءً", sub:"كل صباح: هدف اليوم في جملة. كل مساء: حققته؟ لماذا؟ ماذا تغير غداً؟" },
+  { main:"تحدي ٥ أيام — قراءة كتاب تطوير ذاتي", sub:"١٥-٢٠ صفحة يومياً. بعد كل فصل: دوّن أهم فكرة وكيف ستطبقها" },
+  { main:"تحدي ١٤ يوماً — تعلم الكروشيه أو التطريز", sub:"ابدأ بيوتيوب للمبتدئين. الهدف: إنهاء قطعة صغيرة كاملة خلال الأسبوعين" },
+  { main:"تحدي ٧ أيام — اقرأ كتاباً كاملاً", sub:"١٥-٢٠ صفحة يومياً. أغلق الهاتف وقت القراءة" },
+  { main:"تحدي ٣ أيام — مراجعة أهداف السنة", sub:"يوم ١: ما حققته. يوم ٢: ما تأخر ولماذا. يوم ٣: خطة واقعية للأشهر القادمة" },
+  { main:"تحدي ١٠ أيام — شكر الله ١٠٠ مرة يومياً", sub:"الحمد لله + سبحان الله + الله أكبر. قسّمها على اليوم" },
+  { main:"تحدي ٥ أيام — تعلم حركات تمديد للعمود الفقري", sub:"يومياً ١٠ دقائق: Cat-Cow، Seated twist، Forward fold، Doorway stretch" },
+  { main:"تحدي ٧ أيام — الاستغفار ١٠٠ مرة يومياً", sub:"في السيارة، قبل النوم، بعد الصلاة. لاحظ تأثيره على قلبك" },
+  { main:"تحدي ١٤ يوماً — بدون وجبات سريعة", sub:"اطبخ كل وجباتك في البيت. إذا خرجت، اختر خياراً صحياً" },
+  { main:"تحدي ٥ أيام — تعلم أساسيات التصوير بالجوال", sub:"يوم ١: القاعدة الثلثية. يوم ٢: الإضاءة. يوم ٣: الزوايا. يوم ٤: التركيز. يوم ٥: تعديل الصور" },
+  { main:"تحدي ٢١ يوماً — تجنب الكلام السلبي عن الآخرين", sub:"كل مرة تلاحظ نفسك تنتقد، توقف وفكر في صفة إيجابية للشخص ذاته" },
+  { main:"تحدي ٧ أيام — صناعة محتوى إبداعي يومي", sub:"منشور أو ريلز أو تصميم. في نهاية الأسبوع عندك ٧ قطع محتوى" },
+  { main:"تحدي ٧ أيام — سقي نباتات المنزل أو الشارع يومياً", sub:"تفقّد كل نبتة كل يوم. الماء الزائد ضارٌّ مثل النقص — انتبه" },
+  { main:"تحدي ١٠ أيام — المشي بعد كل وجبة", sub:"١٠ دقائق مشي بعد الفطور والغداء والعشاء. ممتاز للهضم وتنظيم السكر" },
+  { main:"تحدي ٥ أيام — تقفيل ٥٠٠٠ خطوة يومياً للمبتدئين", sub:"بدء بسيط. ٥٠٠٠ خطوة = حوالي ٣٠-٤٠ دقيقة مشي عادي" },
+  { main:"تحدي ٧ أيام — التواصل بلا شاشات بعد ١٠ مساءً", sub:"من الساعة ١٠ ليلاً: لا جوال، لا تلفزيون. اقرأ أو استمع لقرآن" },
+  { main:"تحدي ١٤ يوماً — حفظ دعاء كل يومين", sub:"سبعة أدعية في أسبوعين. من أدعية القرآن أو السنة مع تأمل معناها" },
+  { main:"تحدي ٣٠ يوماً — قراءة قرآن بعد كل صلاة", sub:"صفحة واحدة على الأقل بعد كل صلاة. في ٣٠ يوماً تقرأ جزأين تقريباً" },
+  { main:"تحدي ٥ أيام — تعلم مبادئ التصميم الجرافيكي", sub:"يوم ١: اللون. يوم ٢: الخطوط. يوم ٣: الفراغ. يوم ٤: التباين. يوم ٥: طبّق كل شيء" },
+  { main:"تحدي ٧ أيام — إعداد وجبة جديدة مع العائلة كل يوم", sub:"كل يوم وجبة مختلفة تعدّها مع أحد أفراد العائلة. وثّق التجربة بصور" },
+  { main:"تحدي ٣ أيام — رتّب غرفتك بالكامل واحرص أن تبقى مرتبة", sub:"يوم ١: أخرج كل شيء وصنّف. يوم ٢: رتّب. يوم ٣: زيّن وانهِ اللمسات الأخيرة" },
+  { main:"تحدي ٢١ يوماً — اقرأ دعاء قبل النوم وحافظ عليه كل ليلة", sub:"آية الكرسي + المعوذتين + دعاء النوم. كل ليلة قبل إغماض عينيك" },
+  { main:"تحدي ٧ أيام — تجربة أسلوب ملابس جديد", sub:"كل يوم: رتّب مجموعة ملابس بأسلوب مختلف عن عادتك. صوّر النتيجة" },
+  { main:"تحدي ٥ أيام — تعلم الرسم بالألوان المائية", sub:"يوم ١: خلط الألوان. يوم ٢: التدرجات. يوم ٣: زهرة. يوم ٤: منظر. يوم ٥: حر" },
+  { main:"تحدي ١٤ يوماً — إخراج صدقة يومياً", sub:"يومياً حتى ولو بسيطة. فعل الخير يرتب الروح. ابحث عن طرق للصدقة الجارية" },
+  { main:"تحدي ٣ أيام — تعلم ٥ وصفات سموذي صحية", sub:"يوم ١: طاقة. يوم ٢: هضم. يوم ٣: بروتين. سجّل الوصفات لتكررها" },
+  { main:"تحدي ١٠ أيام — إنجاز مشروع إبداعي كامل", sub:"رسم، تصميم، كتابة قصة، تصوير. ٤٥ دقيقة يومياً وأنهِه خلال ١٠ أيام" },
+  { main:"تحدي ١٠ أيام — تقفيل ٨٠٠٠ خطوة يومياً", sub:"فعّل عداد الخطوات. المشي بعد الوجبات وبدل المصعد بالسلم يساعد" },
+  { main:"تحدي ٧ أيام — ابتسم وسلّم على كل من تقابله", sub:"ابتسامة صادقة لكل شخص تقابله. لاحظ كيف يؤثر ذلك على يومك أنت أولاً" },
+  { main:"تحدي ٧ أيام — كتابة يوميات التشكر المفصّلة", sub:"لا تكتب «أشكر على صحتي». اكتب: «أشكر على أنني اليوم استطعت أن...»" },
+  { main:"تحدي ٧ أيام — اتصل بشخص تحبه كل يوم", sub:"شخص مختلف كل يوم. مكالمة حقيقية بصوت لا رسالة نصية" },
+  { main:"تحدي ٣ أيام — نظّف المطبخ بالكامل بما فيه الثلاجة والأدراج", sub:"يوم ١: الثلاجة والفريزر. يوم ٢: الخزائن والأدراج. يوم ٣: الأجهزة والبلاط" },
+  { main:"تحدي ٥ أيام — النوم قبل ١٠ مساءً", sub:"نم بدون جوال في السرير. أغمض عينيك حتى لو لم تنم فوراً" },
+  { main:"تحدي ٥ أيام — تعلم حركات تمارين البطن الصحيحة", sub:"Plank + Dead bug + Bicycle crunches + Leg raise. كل حركة ٣٠ ثانية" },
+  { main:"تحدي ١٤ يوماً — مراجعة أهداف السنة أسبوعياً", sub:"كل أسبوع: ما حققته، ما تأخر، ما تحتاج تعدّله" },
+  { main:"تحدي ٧ أيام — صلاة السنن الرواتب قبل وبعد كل فريضة", sub:"حافظ على كل السنن الرواتب لأسبوع كامل بدون انقطاع" },
+  { main:"تحدي ٢١ يوماً — تسجيل لحظة ممتنة كل ليلة", sub:"قبل النوم: لحظة واحدة جميلة مررت بها اليوم. دوّنها أو صوّرها" },
+  { main:"تحدي ٥ أيام — تعلم طبخة تقليدية سعودية", sub:"جريش، مندي، مطبق، هريس، أو أي طبق تقليدي لم تطبخه" },
+  { main:"تحدي ١٠ أيام — قراءة أذكار الصباح والمساء", sub:"كل صباح ومساء بانتظام. استخدم تطبيق حصن المسلم" },
+  { main:"تحدي ٧ أيام — الماء بدلاً عن المشروبات الغازية", sub:"استبدل كل مشروب غازي بماء أو عصير طبيعي" },
+  { main:"تحدي ٣٠ يوماً — ممارسة الرياضة ٣ مرات أسبوعياً", sub:"أي رياضة: مشي، سباحة، يوغا، تمارين منزلية. ٣ مرات فقط" },
+  { main:"تحدي ٧ أيام — لا شاشات ٣٠ دقيقة قبل النوم", sub:"ضع الجوال خارج الغرفة. اقرأ أو اكتب أو استمع لقرآن بدلاً منه" },
+  { main:"تحدي ٧ أيام — اكتب ٣ أشياء أنجزتها اليوم قبل النوم", sub:"مهما كانت صغيرة. هذه العادة تبني ثقتك بنفسك تدريجياً" },
+  { main:"تحدي ٣ أيام — ترتيب المكتب أو مساحة العمل بالكامل", sub:"أفرغه تماماً ← نظّف السطح ← أعد فقط ما تحتاجه فعلاً" },
+  { main:"تحدي ٧ أيام — تجنب الأكل بعد الساعة ٩ مساءً", sub:"إذا جعت بعد ٩، اشرب ماء أو تناول تمرة أو ثمرة فاكهة" },
+  { main:"تحدي ٣ أيام — بدون تيك توك وإنستغرام معاً", sub:"احذف التطبيقين مؤقتاً. لاحظ ماذا ستفعل بوقتك بدلاً منهما" },
+  { main:"تحدي ٧ أيام — النوم المبكر وصلاة الفجر وصلاة الضحى معاً", sub:"الثلاثة معاً لأسبوع كامل. أصعب الأيام الثلاثة الأولى فقط" },
+  { main:"تحدي ٧ أيام — إطعام الحيوانات من بقايا الأكل أو الماء", sub:"ضع ماء أو طعاماً للطيور أو القطط كل يوم. عمل خير بسيط ويومي" }
+];
+
+
+
+const podcasts = [
+  { main:"كيف تصبح أكثر إنجازًا بدون ضغط ولا جلد ذات", sub:"بودكاست بكرة", url:"https://youtu.be/ywEaJQ3bdeI?si=EOkvKGlRaP3uZ0TB" },
+  { main:"قصة يأجوج ومأجوج كما لم تسمعها من قبل", sub:"بودكاست فنجان", url:"https://youtu.be/fMD0zj_4EVQ?si=0xAjfIIU5hbdICO9" },
+  { main:"قصة موسى والخضر مع الشيخ صالح المغامسي", sub:"بودكاست قبل الغروب", url:"https://youtu.be/bqsQ5XtR6QE?si=igJPMMxbr_DMh2jb" },
+  { main:"لماذا نخاف من التغيير؟", sub:"بودكاست", url:"https://youtu.be/j7xb0bXUUYk?si=YnxZUTHjuFeYA7Oz" },
+  { main:"لماذا لا يتغير قلبك رغم أنك تقرأ القرآن", sub:"بودكاست أروقة", url:"https://youtu.be/s4cm1p9Wua4?si=gE2IsBeshRLWIGb0" },
+  { main:"خالد بن الوليد: القائد الذي لم يُهزم قط!", sub:"أ.د.منصور الجابري — بودكاست جولان", url:"https://youtu.be/KJ9MjICplG4?si=i0ttjfmLlsE-OTLo" },
+  { main:"لماذا نشعر بالضياع: أركان الاتزان النفسي الأربعة", sub:"بودكاست بكرة", url:"https://youtu.be/CrUd1wuK3Vc?si=SqI3poeTegy_813v" },
+  { main:"وصفة الأنبياء لتفريج أصعب الكروب", sub:"بودكاست بترولي", url:"https://youtu.be/KKyNoa23jZY?si=VwUGhE0sMQ_G7O6l" },
+  { main:"سنوات في عالم التعافي: أغرب القصص والتحولات النفسية للمدمنين", sub:"بودكاست بترولي", url:"https://youtu.be/I7akvKCCNxE?si=mn4T69VnnZzb2glz" },
+  { main:"السفر تحت انقطاع التواصل مع العالم", sub:"بودكاست سقراط", url:"https://youtu.be/bfCCup5bd-c?si=5ZVaINpF2FhNnKPM" },
+  { main:"ما لا نعرفه عن تاريخ النفط السعودي", sub:"بودكاست فنجان", url:"https://youtu.be/xzIS5pk4P7k?si=RTennJypfQvJAsCz" },
+  { main:"داخل عقل الإنسان — ٢٠١ سنة في جراحة المخ والأعصاب", sub:"مع د. أحمد لاري", url:"https://youtu.be/WrgmXBvQObY?si=4VZHrKrBdVMX3Bk8" },
+  { main:"قصص من أيام العرب مع حمود الصاهود", sub:"بودكاست مخيال مع عبدالله البندر", url:"https://youtu.be/ulDugCU4L1M?si=OSBE4sfGmAG29Kqm" },
+  { main:"كيف يغير الاستغفار قدرك؟ روشتة ابن القيم لعلاج الهم", sub:"زاد القلوب — من كتاب الفوائد", url:"https://youtu.be/Ut-Oy1lhnh4?si=M2rovW-FSTQv6i6V" },
+  { main:"من فقدان الثقة إلى التعافي — التحرر من الماضي", sub:"بودكاست", url:"https://youtu.be/xq5m5QHZ0NQ?si=Xw8aSSXh_TEghhUZ" },
+  { main:"أصوات لا يسمعها إلا مريض الذّهان", sub:"شيماء أحمد — بودكاست نفس", url:"https://youtu.be/o9rkasdHJt0?si=AYUvtmmIQXUSYBEt" },
+  { main:"كيف تعيد بناء نفسك بعد الانهيار؟", sub:"د. خالد بن حمد الجابر", url:"https://youtu.be/sTDx-2SBV9w?si=FlQtolVaSXvp_QG5" },
+  { main:"السر الذي يبكي العارفين: كيف يقبلك الله وأنت مثقل بالذنوب؟", sub:"بودكاست", url:"https://youtu.be/3iAco_gg8bU?si=umniOQOxKuFprk5t" },
+  { main:"المدينة الأسطورية المفقودة.. إرم ذات العماد", sub:"بودكاست", url:"https://youtu.be/3Ay3p2_FlV0?si=MIkPEAVi3ip4w5Ph" },
+  { main:"من بوذا إلى الله: رحلة بوذي صيني إلى الإسلام", sub:"بودكاست", url:"https://youtu.be/5FCW9eM7G0o?si=omgnYknG78xQAWSf" },
+  { main:"مذكرات رجل أمن سعودي", sub:"بودكاست فنجان", url:"https://youtu.be/yNwQqqU2_tE?si=oGMLVaarb0HJyHZu" },
+  { main:"السيادة من الأمويين إلى السعوديين", sub:"بودكاست دواير", url:"https://youtu.be/4uW2QMGl0SQ?si=_NGizJDEFISb9TUP" },
+  { main:"الحكم لله ثم لعبدالعزيز", sub:"بودكاست فنجان", url:"https://youtu.be/HwVwgIBFj_4?si=7JSiZHBzwzvkAiG5" },
+  { main:"ما الحياة إلا رقصة وجودية، فلا تأخذها على محمل الجد", sub:"بودكاست", url:"https://youtu.be/uEXa3ujaaE4?si=_oBLOwECtBIxbvD3" },
+  { main:"كيف خسرت 100 كيلو وتحولت إلى مدرب محترف", sub:"بودكاست بترولي", url:"https://youtu.be/DNOdw4Gq8Gk?si=8sXP6LWd6XlLJDwi" },
+  { main:"من رعب الأمازون إلى صمت القطب الجنوبي: تعلمت أن الجهل نعمة", sub:"بودكاست بترولي", url:"https://youtu.be/BDrDkHoq-Ic?si=faY6ZkTnZM15A4HS" },
+  { main:"خلف كواليس الابتعاث الطبي: مواقف مرعبة في مناوبات الفجر بمستشفيات أمريكا", sub:"بودكاست مناوب", url:"https://youtu.be/svjZz-v2z4I?si=vlspSj_FlZt-G_Or" },
+  { main:"جمعية إنجاد للبحث والإنقاذ — محمد العريني", sub:"بودكاست كمل مود", url:"https://youtu.be/Kn0-SaAuy8A?si=Y03s1phpHPEc1xW8" },
+  { main:"عائلة كويتية في الدهناء — مفقود الربع الخالي", sub:"بودكاست فزعة", url:"https://youtu.be/EwTGu83NMWQ?si=fK3TJomM6wCbafXR" },
+  { main:"عالم الأعصاب الرياضي: الصلة المذهلة بين التمارين والخرف!", sub:"أبحاث جديدة", url:"https://youtu.be/5o-tRub-0pQ?si=23CRlQBGzWnePYiR" },
+  { main:"انقذ نفسك من تعفن الدماغ", sub:"د. منعم — بودكاست عقلية", url:"https://youtu.be/aN8yDfHVUTQ?si=ZZqFEGATA556T4VM" },
+  { main:"كيف نتغلّب على الشك في مسار حياتنا", sub:"بودكاست آدم", url:"https://youtu.be/OPb9oRJKQjA?si=qyf0WsDGD_D1Al6F" },
+  { main:"كيف يفتح لنا القرآن أبوابه؟", sub:"بودكاست", url:"https://youtu.be/TGUsvlJIXXw?si=mCegwN9Yj-6WyRtN" },
+  { main:"شبح الشعور بالنقص", sub:"بودكاست كنبة السبت", url:"https://youtu.be/ixx6Dz4y1Zs?si=7XRlkylqXB4Azu6Z" },
+  { main:"قبل أن تتزوجوا وتحبوا الطرف الآخر — هذه الحلقة لكم!", sub:"د. حمود — بودكاست روايتهم", url:"https://youtu.be/qTm1XW2JiQM?si=tLf2bzpBcBQP6ypd" },
+  { main:"القصة العجيبة لإسلام أعظم قائد عسكري في التاريخ — خالد بن الوليد", sub:"أنس أكشن", url:"https://youtu.be/idhngdlGvJ0?si=IWHRXz2-tJzHpoGp" },
+  { main:"تقدر تطلع مصدر دخل كبير من الذكاء الاصطناعي!", sub:"سالم العتيبي — بودكاست دائرة", url:"https://youtu.be/IMmsQL0wbjs?si=0G7WE5BXlA1MgujA" },
+  { main:"من هم زبائن الخطّابات؟ وما الذي يطلبونه فعلاً؟", sub:"بودكاست آن", url:"https://youtu.be/vGHKK7v1_XM?si=tTKE_xx_ST9woEDZ" },
+  { main:"الصحراء ما ترحم!", sub:"بودكاست ضوّ مع صالح النوفل", url:"https://youtu.be/DF7pbL4tfYc?si=D-GGrxJZ6Ty70Oz1" },
+  { main:"قصة تبكي الحجر — كعب بن مالك", sub:"نبيل العوضي", url:"https://youtu.be/EOQwhVOVTTc?si=-bKtuceH9n9vZWjV" },
+  { main:"المنتور: خطط حياتك في ساعتين", sub:"إيهاب فكري — بودكاست جلاس روم", url:"https://youtu.be/Dq05TjSiXbU?si=4P0BM67TA3HEhAy5" },
+  { main:"لماذا الاعتراف بالدولة الفلسطينية مهم", sub:"بودكاست", url:"https://youtu.be/RzskQZi6liw?si=jl1CEl_4Lq43ZGoZ" },
+  { main:"ماذا يحدث داخل العيادات النفسية؟", sub:"د. سلمى المفتي — بودكاست نفس", url:"https://youtu.be/wAyVm0iw2Og?si=KF6lYSNhP7OibhFb" },
+  { main:"أثر المعاصي والذنوب علينا", sub:"من كتاب الداء والدواء", url:"https://youtu.be/r2dpeu28Rgc?si=uB_DteSR0zqUQHtD" },
+  { main:"معظمنا نأكل فوق الحاجة! قصة الدكتور مع الطعام", sub:"عبدالرحمن ذاكر", url:"https://youtu.be/6Mcy7680ZcU?si=7t1kT6yi-VZ0N-Dv" },
+  { main:"كيف تتعلم الابتكار وتعيش مبدعاً", sub:"بودكاست فنجان", url:"https://youtu.be/nh8CzRVtTSg?si=NeCPfzFPCVcvwwRn" },
+  { main:"كيف نتحكم في مشاعرنا وردود أفعالنا", sub:"بودكاست آدم", url:"https://youtu.be/byPSXsMfqmQ?si=LHIC_hcWMMCeDWBx" },
+  { main:"الحرية الصحية: النوم والرياضة", sub:"د. آدم بطاينة", url:"https://youtu.be/U1lUaPLBWRc?si=37L_11AJ7pvm2eoN" },
+  { main:"كيف نصل إلى القلب السليم؟", sub:"د. أحمد العربي — بودكاست بدون ورق", url:"https://youtu.be/ZWraKKwNfpE?si=PPT4xCq2VbhsAw0B" },
+  { main:"كيف نفهم المرأة والرجل؟", sub:"د. جاسم المطوع — بودكاست روايتهم", url:"https://youtu.be/AE12-id6Aw4?si=ZF1jr0oKSdmbX7Jz" },
+  { main:"الإنسان وأزمة التوكل!", sub:"بودكاست يقين", url:"https://youtu.be/fEoNSAxRkcs?si=dKb38gLPEQYAzR5T" },
+  { main:"هكذا تغيرك هذه السورة إلى الأبد!", sub:"بودكاست", url:"https://youtu.be/VMwlVCOTKSU?si=F3BbLiZZu5O0ecrZ" },
+  { main:"إذا كنت تشعر بالتشتت أو أن واقعك يضيق بك — امنح نفسك هذه الدقائق", sub:"بودكاست", url:"https://youtu.be/APb47NGz4Qw?si=t6BjgRK5FfpLU4Pk" },
+  { main:"آخر فيديو Dopamine Detox ستحتاجه في حياتك", sub:"بودكاست", url:"https://youtu.be/qWx2mutyx1w?si=7YuKIr49NZE7Jnpl" },
+  { main:"قصة الملكين هاروت وماروت وتعليم الناس السحر في بابل", sub:"بودكاست", url:"https://youtu.be/VD3tUK0ig-0?si=2qUsWNJLER8kDkA6" },
+  { main:"مأساة سوريا تحت ظل حكم الأسد", sub:"مالك الروقي — بودكاست فنجان", url:"https://youtu.be/gWXQfuoKuIU?si=NZj7QKR3Hs9Y6Syi" },
+  { main:"ماذا يحدث في اليمن؟", sub:"بودكاست", url:"https://youtu.be/SQG2baKrYwM?si=LFU6Nk30sBNsBr4h" },
+  { main:"قصة عدنان وقحطان وحروب القبائل", sub:"بودكاست فنجان", url:"https://youtu.be/dWX1k7XZ7iY?si=nUbLR50ERi6HMF1N" },
+  { main:"كيف نوازن بين الحياة والعمل؟", sub:"ناصر أبانمي — بودكاست مسيّان", url:"https://youtu.be/YJ5ggXzCuYQ?si=bx1vCd37SLkejy5z" },
+  { main:"قلق السعي إلى المكانة: إلى متى نقلق؟", sub:"بودكاست", url:"https://youtu.be/Anxp5oVbkdE?si=ZpAib0_DX6wEhYeq" },
+  { main:"العادات الذرية.. كيف تغير عاداتك وهويتك؟", sub:"بودكاست", url:"https://youtu.be/fcRCm-rSC70?si=lEQoZVJmOpLjOM-L" },
+  { main:"تعددت الأسباب والحبُّ واحد", sub:"بودكاست مع الصاهود", url:"https://youtu.be/epkBOMyuWTc?si=gpljSaLV2U5V9o7R" },
+  { main:"لماذا لا يختفي التعب بعد النوم", sub:"بودكاست بكرة", url:"https://youtu.be/qUvNu8Y7LT8?si=_-5MqRPqxqVTvlaf" },
+  { main:"السحر والشعوذة وكيف يتسلط الجن علينا؟", sub:"د. فرحان عبيد الشمري — بودكاست مسار", url:"https://youtu.be/7tXSdIz7SaI?si=_kgcMFTvuAXMf_dT" },
+  { main:"كيف نحول بيوتنا من جحيم إلى جنة؟", sub:"بودكاست", url:"https://youtu.be/La8NaBhUOg4?si=NQ8yRRAtCJQ8xWSC" },
+  { main:"افهم سورة الكهف.. تتغير حياتك", sub:"د. أحمد خيرالله", url:"https://youtu.be/jI0Ib9vp-kY?si=O5CzA6ZdInEvOyDI" },
+  { main:"كيف تجعل الناس يتمنون أن يتحدثوا معك؟", sub:"د. سعد العريفي", url:"https://youtu.be/48zbCm87zRw?si=osHfLKZNQ-6QiKlT" },
+  { main:"هل نحن وحدنا في هذا الكون؟", sub:"ملهم هندي", url:"https://youtu.be/WOMeRkrxP08?si=8M1SrX2cMM_3yVlp" },
+  { main:"كيف تغيرت المسيحية بعد عيسى عليه السلام؟", sub:"د. مطلق الجاسر", url:"https://youtu.be/iLMTXjX_kb8?si=8_3FmONfLM3BZAdA" },
+  { main:"عن السعي والإنتاج والشغف.. والاكتئاب", sub:"بودكاست", url:"https://youtu.be/KdQM6aseBrs?si=xR-xWQlW2R-SCT-b" },
+  { main:"مهارة حل المشكلات: لا تلم الآخرين", sub:"بودكاست أروقة", url:"https://youtu.be/iIV8V3kQBbY?si=mQdDOyTT8UuFoYo5" },
+  { main:"أسئلة المعنى", sub:"عبدالله العجيري", url:"https://youtu.be/hYykARJxGZo?si=wYPWJRJ1xjkKLt8-" },
+  { main:"أيهما أكثر تأثيراً الأدب العربي أم الغربي؟", sub:"المناظرة", url:"https://youtu.be/hu-MUimDnlk?si=ua_6pg1eB-GqtOCx" },
+  { main:"أسماء الجمال والجلال", sub:"الشيخ عبدالرحمن الباهلي — بودكاست محبرة", url:"https://youtu.be/1UUBfet5KMo?si=Qh8mFfB3I-0f23qK" },
+  { main:"علم الطاقة هراء", sub:"إبراهيم القحطاني — بودكاست يصير خير", url:"https://youtu.be/RuQpLfccNTI?si=mLSPo0gTBLuWDGJm" },
+  { main:"ما هو السر الحقيقي للنجاح؟ الذكاء أم الخطة والانضباط؟", sub:"صلاح أبو المجد — بودكاست بدون ورق", url:"https://youtu.be/jiCezbNBNQE?si=Mex3aaLU3S4N_w8p" },
+  { main:"تدبّر سورة البقرة", sub:"فاطمة وجدي — بودكاست", url:"https://youtu.be/_GR_SHwUXGk?si=aNvAX3vtCb26W1f8" },
+  { main:"سجن ألكاتراز — جزيرة أرعبت أخطر المجرمين", sub:"بودكاست", url:"https://youtu.be/6AbXkZ0v0T4?si=qNpIrGmJWSrzdgUf" },
+  { main:"لماذا خسر المسلمون الحضارة العربية", sub:"بودكاست فنجان", url:"https://youtu.be/Sl24jUcidN8?si=h1VJLZRk77oc4AH4" },
+  { main:"كيف نفهم المال؟", sub:"د. سيف الدين عموص — بودكاست بدون ورق", url:"https://youtu.be/Aso6ZkcLdDg?si=oKKjMRBmCazuTCW-" },
+  { main:"كيف يفكر طفل قرأ أكثر من ٤٠٠ كتاب قبل سن ١٤؟", sub:"بودكاست شفَق", url:"https://youtu.be/DiA_4ux108I?si=yijYyZjaf2iacXec" },
+  { main:"فكّ شِفْرَة الإدمان — داخل عقل المدمن", sub:"د. عبدالرحمن ذاكر الهاشمي", url:"https://youtu.be/_XBIgREjEoc?si=M9sYdRQjNLGIxpHo" },
+  { main:"فلسطين.. حكاية الأرض", sub:"بودكاست", url:"https://youtu.be/f0oy-NicIgE?si=QVaEyGC7vvePzemC" },
+  { main:"الكتب غيرت حياتي", sub:"ناصر العقيل — بودكاست يصير خير", url:"https://youtu.be/uuHt4xomAnM?si=Ki8rzT3-xZpamioC" },
+  { main:"٢٢ عاماً في مغسلة الموتى", sub:"بودكاست بترولي", url:"https://youtu.be/Oi0xQ3wHOnE?si=EX2vnoct9I6EjJax" },
+  { main:"أحمد باديب.. مذكرات رجل استخبارات سابق في أفغانستان", sub:"الحلقة الكاملة", url:"https://youtu.be/E3Ci_CQbIF0?si=WLreBbOxlDVhUiln" },
+  { main:"كيف كانت مكة قبل ١٤٠٠ سنة؟", sub:"عبدالعزيز العتيقي — بودكاست بدون ورق", url:"https://youtu.be/lf0PjBU7b9E?si=Y2cJBfEHOOJn9eHF" },
+  { main:"سلسلة لازم تتحرر — التحرر من الغفلة", sub:"الشيخ أمجد سمير — بودكاست فاهم", url:"https://youtu.be/agFMbV32JIc?si=9RAxAWUesUZP4WMS" },
+  { main:"منزلة اللغة العربية في الشرع وأثرها في الشخصية", sub:"أ. ماجد خلف — بودكاست فاهم", url:"https://youtu.be/NcaZ4YR9knw?si=59J0kmgG3rKAB-Lx" },
+  { main:"هل المؤمن يمرض نفسياً؟ أين ينتهي الحسد والسحر ويبدأ المرض النفسي؟", sub:"بودكاست", url:"https://youtu.be/H1vY1Vmrg3s?si=VOl-nqD_kCI0Iy7c" },
+  { main:"معية الله لك.. لست وحدك أبداً", sub:"ناصر الحميد", url:"https://youtu.be/5kEcTf_9Fe4?si=LVowPWJvLXALMvbU" },
+  { main:"جريمة ولد الشيوخ", sub:"بودكاست جناية", url:"https://youtu.be/0AAsQAsimuM?si=SpjZxXlAvZWnH5Ma" },
+  { main:"جثة تحت بقايا الرماد", sub:"بودكاست جناية", url:"https://youtu.be/3YNK4OcJL1U?si=3St7klxhjkHGOhT2" },
+  { main:"سلسلة تذوق العبادات — الذكر", sub:"د. أحمد العربي — بودكاست فاهم", url:"https://youtu.be/nkil1U1GxdA?si=kOjPwVatekxRP6VR" },
+  { main:"أسير الانطباعات", sub:"بودكاست", url:"https://youtu.be/aIFpohQROcs?si=AUEO9PReiMilRnZo" },
+  { main:"الممر الأرضي", sub:"بودكاست جناية", url:"https://youtu.be/WtjpBnbhCp4?si=l-CiBSzNOiIwaVOH" },
+  { main:"شخصيّة العربي — حكايا ومواقف", sub:"بودكاست مع الصاهود", url:"https://youtu.be/H6c1bntoWKA?si=wgzq16iL4yzb7FyJ" },
+  { main:"كيف تخدعنا الذكريات", sub:"بودكاست آدم", url:"https://youtu.be/w683Zmk4KLQ?si=uKewUky6O8pLnPa0" },
+  { main:"التعافي بعد ١٥ سنة من إدمان المخدرات", sub:"سعيد — متعافي من الإدمان", url:"https://youtu.be/ACLlDHODNNQ?si=lFnm5FbQmg7FbQDW" },
+  { main:"التشافي", sub:"بودكاست كنبة السبت", url:"https://youtu.be/xE0YYnBBgoY?si=orQ-aKwr8UDSluL1" }
+];
+
+
+
+const movies = [
+  { main:"Coco — كوكو", sub:"بيكسار ٢٠١٧ | رحلة مؤثرة جداً عن الأسرة والموسيقى والذاكرة" },
+  { main:"The Lion King — الأسد الملك", sub:"ديزني ١٩٩٤ | كلاسيكي لا ينتهي عن الهوية والمسؤولية" },
+  { main:"Moana — موانا", sub:"ديزني ٢٠١٦ | فتاة شجاعة تبحر وحدها لإنقاذ جزيرتها" },
+  { main:"Finding Nemo — البحث عن نيمو", sub:"بيكسار ٢٠٠٣ | أب يبحث عن ابنه في أعماق المحيط" },
+  { main:"Up — عالياً", sub:"بيكسار ٢٠٠٩ | فيلم ينكسر قلبك في الدقائق العشر الأولى ثم يرممه" },
+  { main:"Encanto — إنكانتو", sub:"ديزني ٢٠٢١ | عائلة كولومبية سحرية وأسرار خفية" },
+  { main:"Frozen — متجمدة", sub:"ديزني ٢٠١٣ | أختان في مواجهة ثلج لا ينتهي" },
+  { main:"Inside Out 2 — داخلياً ٢", sub:"بيكسار ٢٠٢٤ | عواطف المراهقة بعيون جديدة ومدهشة" },
+  { main:"Soul — روح", sub:"بيكسار ٢٠٢٠ | موسيقار يسأل: ما معنى حياة إنسانية؟" },
+  { main:"Spirited Away — الرحلة المدهشة لشيهيرو", sub:"ميازاكي ٢٠٠١ | عالم روحاني ساحر لا مثيل له" },
+  { main:"Howl's Moving Castle — قلعة هاول المتحركة", sub:"ميازاكي ٢٠٠٤ | رومانسية وسحر وحرب وقلعة تمشي" },
+  { main:"My Neighbor Totoro — جاري توتورو", sub:"ميازاكي ١٩٨٨ | ساحر وهادئ وجميل — للكبار قبل الصغار" },
+  { main:"Princess Mononoke — أميرة الغابة", sub:"ميازاكي ١٩٩٧ | حرب بين الإنسان والطبيعة" },
+  { main:"Brave — الشجاعة", sub:"بيكسار ٢٠١٢ | أميرة تعصي القدر وتواجه عواقبه" },
+  { main:"Ratatouille — راتاتوي", sub:"بيكسار ٢٠٠٧ | فأر يحلم بأن يصبح شيفاً في باريس" },
+  { main:"Turning Red — تحول ميي", sub:"بيكسار ٢٠٢٢ | فتاة تتحول لباندا عملاقة كلما انفعلت" },
+  { main:"Luca — لوكا", sub:"بيكسار ٢٠٢١ | صيف إيطالي ساحر وصداقة ستبقى" },
+  { main:"Tangled — رابونزيل المتشابكة", sub:"ديزني ٢٠١٠ | شعر طويل وأحلام وحرية" },
+  { main:"Zootopia — زوتوبيا", sub:"ديزني ٢٠١٦ | مدينة حيوانات ومحقق أرنب طموح" },
+  { main:"The Incredibles — الخارقون", sub:"بيكسار ٢٠٠٤ | عائلة أبطال متخفية في حياة عادية" },
+  { main:"Turning Points — نقاط تحول", sub:"وثائقي ناشئين | قصص شباب غيروا مسار حياتهم" },
+  { main:"Puss in Boots: The Last Wish", sub:"دريمووركس ٢٠٢٢ | القط ذو الحذاء يواجه مصيره بشجاعة" },
+  { main:"Inside Out — داخلياً", sub:"بيكسار ٢٠١٥ | كيف تعمل مشاعرنا داخل عقولنا" },
+  { main:"Onward — إلى الأمام", sub:"بيكسار ٢٠٢٠ | أخوان في رحلة سحرية يبحثان عن والدهما" },
+  { main:"Kung Fu Panda — باندا كونغ فو", sub:"دريمووركس ٢٠٠٨ | باندا بطيء يصبح بطلاً أسطورياً" },
+  { main:"How to Train Your Dragon — كيف تروض تنينك", sub:"دريمووركس ٢٠١٠ | صداقة نادرة بين إنسان وتنين" },
+  { main:"The Wild Robot — الروبوت البري", sub:"دريمووركس ٢٠٢٤ | روبوت يتعلم معنى الحياة في الطبيعة" },
+  { main:"Wish — أمنية", sub:"ديزني ٢٠٢٣ | مملكة حيث تتحقق الأمنيات — أو هكذا يُقال" },
+  { main:"Elemental — عناصر", sub:"بيكسار ٢٠٢٣ | مدينة تجمع النار والماء والهواء والأرض" },
+  { main:"The Boy and the Heron", sub:"ميازاكي ٢٠٢٣ | رحلة روحية في عالم مدهش" },
+  { main:"Mulan — مولان", sub:"ديزني ١٩٩٨ | فتاة تلبس زي جندي لتحمي عائلتها" },
+  { main:"Moana 2 — موانا ٢", sub:"ديزني ٢٠٢٤ | رحلة جديدة عبر المحيط" },
+  { main:"Wolfwalkers — أبناء الذئاب", sub:"إيرلندي ٢٠٢٠ | رسوم يدوية بديعة وقصة آسرة" },
+  { main:"Klaus", sub:"نتفليكس ٢٠١٩ | الأصل الحقيقي لقصة سانتا كلوز" },
+  { main:"The Sea Beast — وحش البحر", sub:"نتفليكس ٢٠٢٢ | صياد وحوش وطفلة تغير كل شيء" },
+  { main:"Atlantis — أطلانتس", sub:"ديزني ٢٠٠١ | رحلة لاكتشاف مدينة ضائعة تحت البحر" },
+  { main:"Treasure Planet — كوكب الكنز", sub:"ديزني ٢٠٠٢ | خيال علمي وقراصنة في الفضاء" },
+  { main:"The Emperor's New Groove", sub:"ديزني ٢٠٠٠ | كوميديا لن تنسى ضحكاتها" },
+  { main:"Brother Bear — الدب الأخ", sub:"ديزني ٢٠٠٣ | شاب يتحول لدب ويعيد اكتشاف الحياة" },
+  { main:"Song of the Sea — أغنية البحر", sub:"إيرلندي ٢٠١٤ | فتاة نصفها حورية بحر في أسطورة كيلتية" },
+  { main:"Ernest and Celestine — إرنست وسيلستين", sub:"فرنسي ٢٠١٢ | دب وفأرة وصداقة مستحيلة" },
+  { main:"Lilo & Stitch — ليلو وستيتش", sub:"ديزني ٢٠٠٢ | كائن فضائي يتعلم معنى الأسرة" },
+  { main:"A Bug's Life — حياة حشرة", sub:"بيكسار ١٩٩٨ | نملة تبحث عن أبطال لإنقاذ مستعمرتها" },
+  { main:"Madagascar — مدغشقر", sub:"دريمووركس ٢٠٠٥ | حيوانات مدينة في أدغال أفريقيا" },
+  { main:"Ice Age — العصر الجليدي", sub:"بلو سكاي ٢٠٠٢ | ثلاثي غريب في زمن الثلج" },
+  { main:"Rio — ريو", sub:"بلو سكاي ٢٠١١ | طائر نادر في البرازيل يبحث عن جنسه" },
+  { main:"The Good Dinosaur — الديناصور الطيب", sub:"بيكسار ٢٠١٥ | عالم لم ينقرض فيه الديناصور" },
+  { main:"Despicable Me — أنا الشرير", sub:"إليومينيشن ٢٠١٠ | شرير يكتشف حنانه بسبب ثلاث أطفال" },
+  { main:"The Croods — كرود", sub:"دريمووركس ٢٠١٣ | أسرة ما قبل التاريخ تواجه عالماً متغيراً" },
+  { main:"Abominable — الثلجي المحب للوطن", sub:"دريمووركس ٢٠١٩ | يتي صغير يريد العودة للجبل" },
+  { main:"A Silent Voice — صوت صامت", sub:"أنيمي ياباني ٢٠١٦ | التسامح والفداء في لغة عميقة" },
+  { main:"The Breadwinner — المعيلة", sub:"إيرلندي ٢٠١٧ | فتاة أفغانية تتنكر كصبي لإطعام عائلتها" },
+  { main:"My Life as a Zucchini", sub:"سويسري ٢٠١٦ | أطفال في دار أيتام يتعلمون معنى البيت" },
+  { main:"Mary and the Witch's Flower", sub:"ياباني ٢٠١٧ | زهرة سحرية تأخذ فتاة لمدرسة السحر" },
+  { main:"Nausicaä of the Valley of the Wind", sub:"ميازاكي ١٩٨٤ | محاربة تحمي واديها من التلوث" },
+  { main:"Castle in the Sky — قلعة في السماء", sub:"ميازاكي ١٩٨٦ | مغامرة طائرة في سماء خيالية" },
+  { main:"Kiki's Delivery Service", sub:"ميازاكي ١٩٨٩ | ساحرة شابة تبدأ حياتها المستقلة" },
+  { main:"Ponyo — بونيو", sub:"ميازاكي ٢٠٠٨ | سمكة تحلم بأن تصبح إنسانة" },
+  { main:"Paddington — بادينغتون", sub:"عائلي ٢٠١٤ | دب بيروفي لطيف ضائع في لندن" },
+  { main:"Paddington 2", sub:"عائلي ٢٠١٧ | المتابعة الأجمل والأكثر دفئاً" },
+  { main:"Matilda", sub:"عائلي ١٩٩٦ | طفلة عبقرية في عالم قاسٍ لا يفهمها" },
+  { main:"The Willoughbys — عائلة ويلوبي", sub:"نتفليكس ٢٠٢٠ | أطفال يخططون للتخلص من والديهم" },
+  { main:"Next Gen — الجيل القادم", sub:"نتفليكس ٢٠١٨ | روبوت وصداقة إنسانية وأكشن" },
+  { main:"Migration — هجرة", sub:"إليومينيشن ٢٠٢٣ | بط يسافر عبر العالم مع عائلته" },
+  { main:"Over the Hedge — عبر السياج", sub:"دريمووركس ٢٠٠٦ | حيوانات تكتشف الضواحي السكنية" },
+  { main:"The Boss Baby — الرضيع الرئيس", sub:"دريمووركس ٢٠١٧ | رضيع بالبدلة يأتي بمهمة سرية" },
+  { main:"Gnomeo & Juliet — نومو وجولييت", sub:"عائلي ٢٠١١ | تماثيل الحديقة تعيش قصة حب كلاسيكية" },
+  { main:"Home — هوم", sub:"دريمووركس ٢٠١٥ | كائن فضائي يحتل الأرض ويصادق فتاة" },
+  { main:"The Lorax — اللوراكس", sub:"رسوم ٢٠١٢ | رسالة بيئية بألوان مبهجة" },
+  { main:"Hercules — هرقل", sub:"ديزني ١٩٩٧ | ابن زيوس يبحث عن مكانه بين البشر والآلهة" },
+  { main:"Tarzan — طرزان", sub:"ديزني ١٩٩٩ | صبي تربى بين الغوريلا ويلتقي بالبشر" },
+  { main:"The Little Mermaid — حورية البحر الصغيرة", sub:"ديزني ١٩٨٩ | أريل تحلم بعالم البشر" },
+  { main:"Beauty and the Beast — الجميلة والوحش", sub:"ديزني ١٩٩١ | قصة حب كلاسيكية بين الجمال والروح" },
+  { main:"Aladdin — علاء الدين", sub:"ديزني ١٩٩٢ | مصباح وثلاث أمنيات وأمير في عالم أغاني" },
+  { main:"The Jungle Book — كتاب الأدغال", sub:"ديزني ١٩٦٧ | موغلي وأصدقاؤه في أغاني لا تُنسى" },
+  { main:"Bolt — بولت", sub:"ديزني ٢٠٠٨ | كلب بطل يعتقد أن قدراته حقيقية" },
+  { main:"Meet the Robinsons", sub:"ديزني ٢٠٠٧ | ولد يسافر للمستقبل بحثاً عن أسرته" },
+  { main:"Minions — المينيونز", sub:"إليومينيشن ٢٠١٥ | كائنات صفراء كوميدية تبحث عن شرير" },
+  { main:"Strange World — عالم غريب", sub:"ديزني ٢٠٢٢ | أسرة مغامرين تكتشف عالماً داخل الأرض" },
+  { main:"Lightyear — لايتيير", sub:"بيكسار ٢٠٢٢ | أصل قصة باز لايتيير في الفضاء" },
+  { main:"Ruby Gillman, Teenage Kraken", sub:"دريمووركس ٢٠٢٣ | مراهقة تكتشف أنها تنتمي لعالم المحيط" },
+  { main:"Capernaum — كفرناحوم", sub:"لبناني ٢٠١٨ | طفل يقاضي والديه على أنهم أنجبوه في فقر" },
+  { main:"The Red Turtle — السلحفاة الحمراء", sub:"فرنسي-ياباني ٢٠١٦ | بلا حوار — فقط صور وموسيقى وحياة" },
+  { main:"April and the Extraordinary World", sub:"فرنسي ٢٠١٥ | عالم بديل جميل بأسلوب بصري فريد" },
+  { main:"Ernest and Celestine — إرنست وسيلستين", sub:"فرنسي ٢٠١٢ | رسوم كأنها لوحات مائية" },
+  { main:"The Mitchells vs The Machines", sub:"سوني ٢٠٢١ | أسرة مضحكة تنقذ العالم من الروبوتات" },
+  { main:"Wish Dragon — تنين الأمنيات", sub:"سوني ٢٠٢١ | شاب يجد تنيناً يمنحه ثلاث أمنيات" },
+  { main:"Turning Red — تحول ميي ٢", sub:"اختاري المشاهدة مرة ثانية — ستلاحظين تفاصيل لم تريها قبل" },
+  { main:"Captain Underpants", sub:"دريمووركس ٢٠١٧ | كوميديا مجنونة للأطفال والكبار معاً" },
+  { main:"Bee Movie", sub:"دريمووركس ٢٠٠٧ | نحلة تقرر مقاضاة البشر على سرقة عسلها" },
+  { main:"Shrek 2 — شريك ٢", sub:"دريمووركس ٢٠٠٤ | الأكثر تقييماً من سلسلة شريك" },
+  { main:"Kung Fu Panda 2", sub:"دريمووركس ٢٠١١ | بو يبحث عن أصله وماضيه" },
+  { main:"How to Train Your Dragon 2", sub:"دريمووركس ٢٠١٤ | هيكاب يكتشف أسراراً عن أمه وعالم التنانين" },
+  { main:"The Croods 2 — كرود 2", sub:"دريمووركس ٢٠٢٠ | عائلة ما قبل التاريخ تواجه الحضارة" },
+  { main:"Madagascar 2", sub:"دريمووركس ٢٠٠٨ | أليكس يعود لأفريقيا ويجد والديه" },
+  { main:"Cars 3", sub:"بيكسار ٢٠١٧ | لايتنينج يواجه جيلاً جديداً أسرع منه" }
+];
+
+const questions = [
+  "لو كان باستطاعتك أن تكتب رسالة لنفسك في هذا اليوم من السنة الماضية، ماذا ستقول؟",
+  "ما الشيء الذي تتمنى أن يفهمه الناس عنك دون أن تشرحه؟",
+  "صف لحظة شعرت فيها أنك بالمكان الصح تماماً — متى كانت؟ أين كنت؟ من كان معك؟",
+  "ما الموضوع الذي تشعر بالحماس الحقيقي حين تتحدث عنه؟ لماذا يسكنك هكذا؟",
+  "لو أعطيت نفسك إذناً بشيء واحد اليوم، ما الذي ستختاره؟",
+  "ما الخوف الذي يمنعك من خطوة تعرف في قلبك أنك تريدها؟",
+  "تذكّر شخصاً أثّر فيك بجملة واحدة قالها — ما هي؟ ولماذا بقيت؟",
+  "ما الفرق بين الحياة التي تعيشها الآن والحياة التي تتخيلها لنفسك؟",
+  "في أي مجال تشعر أنك لم تعطِ نفسك الوقت الكافي لتتطور؟",
+  "لو اختفت كل توقعات الآخرين منك — ماذا كنت ستختار أن تكون؟",
+  "ما أكثر شيء تمنحه بسخاء للناس ولا تمنحه لنفسك؟",
+  "تذكّر أصعب قرار اتخذته — الآن وأنت تنظر إليه من بُعد، ماذا تقول؟",
+  "ما الذي يجعل يومك خفيفاً وأنت لم تخطط له مسبقاً؟",
+  "لو كتبت فصلاً عن حياتك الآن في كتاب — ما عنوانه؟",
+  "هل هناك شخص تريد الاتصال به الآن وتؤجل ذلك؟ لماذا؟",
+  "ما الشيء الذي تعبت من تفسيره أو الدفاع عنه أمام الآخرين؟",
+  "متى آخر مرة فعلت شيئاً لأول مرة؟ كيف شعرت؟",
+  "ما الجانب في شخصيتك الذي تعتقد أن الناس لا يرونه كما هو؟",
+  "ما حلم وضعته على الرف ظناً منك أن وقته لم يأتِ — هل وقته أتى؟",
+  "صف يوماً مثالياً لك من أوله لآخره — بالتفاصيل الصغيرة",
+  "ما الصفة التي تنتقدها في نفسك وأحياناً تُنقذك؟",
+  "لو علمت أنك لن تُحكم عليك — ماذا كنت ستعترف لنفسك؟",
+  "ما الذي تتمنى لو كان الناس يسألونك عنه أكثر؟",
+  "متى تشعر أن الوقت يمر ببطء ممتع؟ صف هذا الشعور",
+  "ما الشيء الجميل في حياتك الآن الذي تخشى أن تفقده؟",
+  "لو كان لديك ساعة كاملة بلا مسؤوليات وبلا هاتف — ماذا ستفعل بها؟",
+  "ما أكثر دعاء تتمنى أن يُستجاب لك الآن؟ ولماذا هذا بالتحديد؟",
+  "من أنت حين لا يراك أحد ولا تؤدي أي دور؟",
+  "ما الشيء الذي تريد أن تقوله لشخص في حياتك ولم تجد الكلمات بعد؟",
+  "ما المعتقد عن نفسك كان يحدّك وأنت الآن تعرف أنه لم يكن حقيقياً؟",
+  "كيف تصف علاقتك مع التغيير؟ هل تبحث عنه أم تتأقلم معه أم تهرب منه؟",
+  "ما الشيء الذي تقوله لنفسك في لحظات الشك والضعف؟",
+  "صف مكاناً تشعر فيه بالأمان الحقيقي — ما الذي يجعله آمناً؟",
+  "ما الشيء الذي تعلمته عن نفسك في وقت صعب لم تكن تتوقعه؟",
+  "لو أردت أن تبدأ من جديد في شيء واحد — ماذا سيكون؟",
+  "ما نوع الحب الذي تحتاجه أكثر هذه الأيام؟ لماذا؟",
+  "ما الحدث الذي شكّل طريقة تفكيرك دون أن تدرك ذلك في البداية؟",
+  "ما الشيء الذي تراه عيباً في نفسك ويراه من يحبك ميزة؟",
+  "لو كتبت سطراً أول عن يومك اليوم، ماذا سيكون؟",
+  "ما أكثر لحظة شعرت فيها بالفخر بنفسك — ليس بسبب إنجاز، بل بسبب قرار؟",
+  "ما الذي يستنزف طاقتك دون أن تلاحظ في الغالب؟",
+  "صف علاقتك مع الصمت — هل هو صديق أم غريب؟",
+  "ما الشيء الذي تتمنى أن يكون لديك الجرأة على قوله بصوت عالٍ؟",
+  "في أي مجال تريد أن تكون أكثر رحمة مع نفسك؟",
+  "ما الخسارة التي علّمتك شيئاً لم تكن لتتعلمه بطريقة أخرى؟",
+  "لو كان هناك شخص يعيش حياتك بدلاً منك ليوم — ماذا سيلاحظ أولاً؟",
+  "ما الذي يمنعك من التعبير عن مشاعرك أمام من تحب؟",
+  "ما أجمل درس تعلمته من شخص أصغر منك سناً؟",
+  "كيف تعرف أنك تعيش وفق قيمك الحقيقية وليس توقعات غيرك؟",
+  "ما الشيء الذي تريد أن تتذكره من هذه الفترة من حياتك بعد عشر سنوات؟",
+  "لو كان لروحك لون، ما هو الآن وما هو في أفضل أيامك؟",
+  "ما الأمر الذي تعرف أنه صح لكنك تخاف من البدء به؟",
+  "صف أثمن شيء لديك — ليس شيئاً مادياً",
+  "ما الشيء الذي يجعلك تشعر أنك أنت — بشكل كامل وحقيقي؟",
+  "لو كان بإمكانك أن تحتضن طفلك الداخلي الآن، ماذا ستقول له؟",
+  "ما الفرق بين النسخة التي تُقدمها للعالم والنسخة الداخلية منك؟",
+  "ما الذي تريد أن يبقى بعد رحيلك — ليس ما تخطط له، بل ما تشعر به؟",
+  "في أي لحظة شعرت أن الحياة تنظر إليك وتبتسم؟",
+  "ما الموضوع الذي تجد صعوبة في مناقشته حتى مع من تثق بهم؟",
+  "صف نفسك بثلاث كلمات لشخص لم يعرفك قط — ليس ما تتمنى أن تكونه، بل ما أنت عليه",
+  "ما الذي تتمنى لو أن أحداً قاله لك وأنت في بداية طريقك؟",
+  "كيف تصف الفرق بين يوم تعيشه ويوم تمر به فقط؟",
+  "ما الشيء الذي تفعله اليوم ولن يهمك إطلاقاً بعد خمس سنوات؟",
+  "ما الذي يجعلك مختلفاً عن أي شخص آخر؟ بعيداً عن أي إنجاز",
+  "لو قضيت يوماً كاملاً برفقة طفلك الداخلي، ماذا سيطلب منك؟",
+  "ما الشيء الذي تعتذر عنه في داخلك لكنك لم تقله بعد؟",
+  "صف علاقتك بنفسك الآن كما تصف علاقة بين شخصين",
+  "ما أكثر جملة تقولها لنفسك في الصباح؟ هل تستحق أن تُقال؟",
+  "ما الذي تريد أن تبدأ به وتنتظر اللحظة المثالية — ماذا لو كانت اللحظة هي الآن؟",
+  "في أي جانب من حياتك تشعر أنك لا تزال تكبر وتتغير؟",
+  "ما الذي يجعل العلاقات التي تدوم في حياتك مختلفة عن غيرها؟",
+  "ما الشيء الذي تعتقد أنك تحتاجه لتكون سعيداً وقد تفاجأ عندما يصل؟",
+  "صف المشاعر التي تعاني من التعبير عنها — لماذا هي صعبة؟",
+  "ما الشيء الذي تفخر به في نفسك دون أن تقوله لأحد عادةً؟",
+  "كيف تريد أن تشعر في نهاية هذا اليوم؟ ما الذي ستفعله لتصل لذلك الشعور؟",
+  "لو أن هذا اليوم هو آخر يوم في هذه المرحلة من حياتك، كيف ستعيشه؟",
+  "ما الذي تعتبره رفاهية ويجب أن تعتبره ضرورة؟",
+  "ما الشيء الجميل الذي فعلته لنفسك هذا الأسبوع — سواء كان صغيراً أو كبيراً؟",
+  "لو كتبت ميثاق حياتك — ثلاثة مبادئ لن تتنازل عنها — ما هي؟",
+  "ما الذي جعلك أنت أنت؟ ليس ما حدث لك، بل كيف تعاملت معه",
+  "ما الشيء الذي تعرفه عن نفسك ولا يعرفه إلا قليل جداً من الناس؟",
+  "لو أن جزءاً منك يريد أن يتحدث الآن — أي جزء هو؟ وماذا يريد أن يقول؟",
+  "ما الكلمة التي تريد أن تسمعها من أي شخص الآن؟",
+  "في أي لحظة من يومك تشعر أنك الأكثر صدقاً مع نفسك؟",
+  "ما الذي تخشى أن تكتشفه لو أخذت وقتاً حقيقياً مع نفسك؟",
+  "لو أن حياتك لها صوت اليوم، ماذا ستسمع؟",
+  "ما الخطوة الصغيرة التي تعرف في أعماقك أنك تحتاج أن تخطوها — ولو الآن؟",
+  "صف أجمل نسخة منك — ليس من تريد أن تكون، بل من تكون أحياناً",
+  "ما الذي تريد أن تسامح نفسك عليه اليوم؟",
+  "لو كان لك أن تعيد تعريف النجاح من جديد — كيف سيبدو في حياتك أنت؟",
+  "ما الشيء الذي تراه الآن بوضوح ولم تكن ترى قبل سنة؟",
+  "كيف تعرف أنك في يوم جيد؟ ما العلامات التي تشعر بها قبل أن يبدأ؟",
+  "ما الذي جعلك تبتسم اليوم — ولو بسيطاً جداً؟",
+  "لو أن الصمت بيننا الآن كان رسالة — ماذا تقول لنفسك فيه؟",
+  "ما أكثر شيء تفتقده من طفولتك؟",
+  "لو طلب منك شخص تحبه نصيحة في موقفك الحالي، ماذا ستقول؟",
+  "هل تعيش كل يوم أم تقضيه فقط؟ ما الفرق عندك؟",
+  "ما الفكرة التي تجول في ذهنك كثيراً ولم تجسّدها بعد؟",
+  "ما الأمر الذي تأخذه مسلّماً به وتنسى قيمته؟",
+  "لو أردت أن تضيف شيئاً جميلاً للعالم — ماذا سيكون؟"
+];
+
+
+
+// =================== SLOT MACHINE ===================
+
+// Track shown indices per type to avoid repeats
+const shownIndices = { activity:[], challenge:[], podcast:[], movie:[], question:[] };
+
+const podcastMotivs = [
+  "لازم تسمعه اليوم! 🎧",
+  "اسمعه كامل — يستاهل ⭐",
+  "هذا بالذات غيّر ناس كثير 🔥",
+  "وقت القهوة + هذا البودكاست = يوم مختلف ☕",
+  "اسمعه وأنت تمشي — ساعة ونص تطير 🚶",
+  "من أفضل ما ستسمعه هذا الأسبوع 💯",
+  "جرب اسمعه بسماعات — الفرق كبير 🎵",
+  "هذا النوع من المحتوى اللي يبقى معك ✨",
+  "اسمعه كامل — الخاتمة تستاهل الانتظار 🏆",
+  "وقتك يستاهل هذا المحتوى 👑",
+  "بودكاست يفتح لك باب تفكير جديد 🚪",
+  "اسمعه ولو مرتين — في كل مرة ستلاحظ شيئاً جديداً 🔄"
+];
+
+function spinSlot(type) {
+  const data = { activity:activities, challenge:challenges, podcast:podcasts, movie:movies, question:questions };
+  const items = data[type];
+  // No-repeat logic
+  if(shownIndices[type].length >= items.length) shownIndices[type] = [];
+  let idx;
+  do { idx = Math.floor(Math.random() * items.length); } while(shownIndices[type].includes(idx));
+  shownIndices[type].push(idx);
+  const picked = items[idx];
+
+  const win = document.getElementById(type+'Window');
+  const placeholder = win.querySelector('.slot-placeholder');
+  const reel = document.getElementById(type+'Reel');
+  const tick = document.getElementById(type+'Tick');
+  const result = document.getElementById(type+'Result');
+  const mainEl = document.getElementById(type+'Main');
+  const btn = document.getElementById(type+'Btn');
+
+  // hide previous
+  placeholder && (placeholder.style.display='none');
+  result.classList.remove('show');
+  win.classList.add('active');
+  btn.disabled = true;
+
+  // show reel
+  reel.classList.add('running');
+
+  // tick through items fast
+  let count = 0;
+  const totalTicks = 22 + Math.floor(Math.random()*12);
+  const interval = setInterval(()=>{
+    count++;
+    const rand = items[Math.floor(Math.random()*items.length)];
+    const txt = typeof rand === 'string' ? rand : rand.main;
+    tick.textContent = txt;
+
+    if(count >= totalTicks){
+      clearInterval(interval);
+      // slow down last
+      setTimeout(()=>{
+        reel.classList.remove('running');
+
+        // show result
+        const text = typeof picked === 'string' ? picked : picked.main;
+        mainEl.textContent = text;
+
+        // track current item
+        currentItem[type] = typeof picked === 'string' ? {main:picked} : picked;
+
+        // sub
+        const subId = type+'Sub';
+        const subEl = document.getElementById(subId);
+        if(subEl && picked.sub){ subEl.textContent = picked.sub; subEl.style.display='block'; }
+
+        // podcast link
+        if(type==='podcast'){
+          const link = document.getElementById('podcastLink');
+          link.href = picked.url || '#';
+          const motivEl = document.getElementById('podcastMotiv');
+          if(motivEl) motivEl.textContent = podcastMotivs[Math.floor(Math.random()*podcastMotivs.length)];
+        }
+
+        // question journal
+        if(type==='question'){
+          const journalEl = document.getElementById('journalArea');
+          journalEl.classList.add('show');
+          journalEl.placeholder = 'اكتب هنا ما يجول في ذهنك...';
+          journalEl.value = '';
+          const hint = document.getElementById('journalHint');
+          if(hint) hint.style.display = 'block';
+          // show save button
+          const qActions = document.getElementById('questionActions');
+          if(qActions) qActions.classList.add('show');
+        }
+
+        result.classList.add('show');
+        btn.disabled = false;
+
+        // show action buttons for activity/challenge
+        const actRow = document.getElementById(type+'Actions');
+        if(actRow){
+          actRow.classList.add('show');
+          // reset buttons
+          const favBtn = document.getElementById(type+'FavBtn');
+          const doneBtn = document.getElementById(type+'DoneBtn');
+          if(favBtn){ favBtn.classList.remove('active-fav'); favBtn.textContent='⭐ حفظ'; }
+          if(doneBtn){ doneBtn.classList.remove('active-done'); doneBtn.textContent='✅ أنجزته'; doneBtn.disabled=false; }
+          // check if already faved
+          const favs = load('favs');
+          if(favBtn && favs.find(f=>f.text===text && f.type===type)){
+            favBtn.classList.add('active-fav'); favBtn.textContent='★ محفوظ';
+          }
+        }
+      }, 180);
+    }
+  }, 55);
+}
+
+
+
+// =================== STORAGE ===================
+const KEYS = { favs:'ibda3_favs', done:'ibda3_done', journal:'ibda3_journal' };
+
+function load(key){ try{ return JSON.parse(localStorage.getItem(KEYS[key])||'[]') }catch(e){return[]} }
+function save(key,arr){ try{ localStorage.setItem(KEYS[key], JSON.stringify(arr)) }catch(e){} }
+
+// current shown item per type
+const currentItem = {};
+
+// =================== DRAWER ===================
+function openDrawer(){
+  document.getElementById('drawerOverlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  renderAll();
+}
+function closeDrawer(){
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+}
+function switchTab(tab){
+  document.querySelectorAll('.drawer-tab').forEach((t,i)=>{
+    t.classList.toggle('active', ['favs','done','journal'][i]===tab);
+  });
+  document.querySelectorAll('.drawer-section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+// =================== FAV / DONE ===================
+function toggleFav(type){
+  const item = currentItem[type];
+  if(!item) return;
+  const favs = load('favs');
+  const idx = favs.findIndex(f=>f.text===item.main && f.type===type);
+  const btn = document.getElementById(type+'FavBtn');
+  if(idx >= 0){
+    favs.splice(idx,1);
+    btn.classList.remove('active-fav');
+    btn.textContent = '⭐ حفظ';
+  } else {
+    favs.unshift({ type, text:item.main, sub:item.sub||'', date:todayStr() });
+    btn.classList.add('active-fav');
+    btn.textContent = '★ محفوظ';
+  }
+  save('favs', favs);
+  updateCounts();
+}
+
+function markDone(type){
+  const item = currentItem[type];
+  if(!item) return;
+  const done = load('done');
+  const btn = document.getElementById(type+'DoneBtn');
+  if(done.find(d=>d.text===item.main && d.date===todayStr())) return;
+  done.unshift({ type, text:item.main, sub:item.sub||'', date:todayStr() });
+  save('done', done);
+  btn.classList.add('active-done');
+  btn.textContent = '✅ تم!';
+  btn.disabled = true;
+  updateCounts();
+  // small celebration
+  btn.style.transform = 'scale(1.15)';
+  setTimeout(()=>{ btn.style.transform=''; }, 300);
+}
+
+// =================== JOURNAL SAVE ===================
+function saveJournal(){
+  const q = document.getElementById('questionMain').textContent.trim();
+  const a = document.getElementById('journalArea').value.trim();
+  if(!q || !a){ alert('اكتب إجابتك أولاً 🌸'); return; }
+  const journal = load('journal');
+  journal.unshift({ q, a, date: todayStr()+' — '+timeStr() });
+  save('journal', journal);
+  updateCounts();
+  // visual feedback
+  const btn = document.querySelector('.btn-save-q');
+  const orig = btn.textContent;
+  btn.textContent = '✅ تم الحفظ!';
+  btn.style.background='#f0fff8'; btn.style.color='#10b981'; btn.style.borderColor='#6ee7b7';
+  setTimeout(()=>{ btn.textContent=orig; btn.style.background=''; btn.style.color=''; btn.style.borderColor=''; }, 2000);
+}
+
+// =================== RENDER ===================
+function renderAll(){
+  renderFavs(); renderDone(); renderJournal();
+}
+
+const typeLabels = { activity:'🎨 نشاط', challenge:'⚡ تحدي', podcast:'🎙️ بودكاست', movie:'🎬 فيلم' };
+const typeColors = { activity:'#ff6eb4', challenge:'#ff5e62', podcast:'#a855f7', movie:'#10b981' };
+
+function renderFavs(){
+  const favs = load('favs');
+  const el = document.getElementById('favsList');
+  if(!favs.length){ el.innerHTML='<div class="drawer-empty">لا يوجد محفوظات بعد<br>اضغط ⭐ على أي نشاط أو تحدي</div>'; return; }
+  el.innerHTML = favs.map((f,i)=>`
+    <div class="saved-item">
+      <button class="saved-item-del" onclick="deleteItem('favs',${i})">✕</button>
+      <div class="saved-item-tag" style="color:${typeColors[f.type]||'#888'}">${typeLabels[f.type]||''}</div>
+      <div class="saved-item-text">${f.text}</div>
+      ${f.sub?`<div class="saved-item-sub">${f.sub}</div>`:''}
+      <div class="saved-item-date">${f.date}</div>
+    </div>`).join('');
+}
+
+function renderDone(){
+  const done = load('done');
+  const el = document.getElementById('doneList');
+  if(!done.length){ el.innerHTML='<div class="drawer-empty">لا يوجد أنشطة منجزة بعد<br>اضغط ✅ بعد إكمال أي نشاط</div>'; return; }
+  el.innerHTML = done.map((d,i)=>`
+    <div class="saved-item" style="border-color:#d1fae5; background:#f0fff8;">
+      <button class="saved-item-del" onclick="deleteItem('done',${i})">✕</button>
+      <div class="saved-item-tag" style="color:#10b981">${typeLabels[d.type]||''} ✅</div>
+      <div class="saved-item-text">${d.text}</div>
+      ${d.sub?`<div class="saved-item-sub">${d.sub}</div>`:''}
+      <div class="saved-item-date">${d.date}</div>
+    </div>`).join('');
+}
+
+function renderJournal(){
+  const journal = load('journal');
+  const el = document.getElementById('journalList');
+  if(!journal.length){ el.innerHTML='<div class="drawer-empty">لا يوجد إجابات محفوظة بعد<br>اكتب إجابتك واضغط 💾 حفظ</div>'; return; }
+  el.innerHTML = journal.map((j,i)=>`
+    <div class="journal-entry">
+      <button class="journal-del" onclick="deleteItem('journal',${i})">✕</button>
+      <div class="journal-q">💭 ${j.q}</div>
+      <div class="journal-a">${j.a}</div>
+      <div class="journal-date">${j.date}</div>
+    </div>`).join('');
+}
+
+function deleteItem(key, idx){
+  const arr = load(key);
+  arr.splice(idx,1);
+  save(key,arr);
+  renderAll();
+  updateCounts();
+}
+
+function clearAll(key){
+  if(!confirm('هل أنت متأكد من حذف الكل؟')) return;
+  save(key,[]);
+  renderAll();
+  updateCounts();
+}
+
+function updateCounts(){
+  document.getElementById('favCount').textContent   = load('favs').length;
+  document.getElementById('doneCount').textContent  = load('done').length;
+  document.getElementById('journalCount').textContent = load('journal').length;
+}
+
+function todayStr(){
+  const d=new Date();
+  const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  const months=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  return `${days[d.getDay()]} ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
+}
+function timeStr(){
+  const d=new Date();
+  return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+
+// init counts on load
+updateCounts();
+
+</script>
+</body>
+</html>
